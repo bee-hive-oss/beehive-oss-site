@@ -1,0 +1,67 @@
+/* Starter styles for the Bee Hive OSS site. Keep this file dependency-free. */
+
+:root {
+  --bg: #f6f3ee;
+  --fg: #1c1916;
+  --muted: #5c554e;
+  --accent: #8a5a12;
+  --border: #d8d0c4;
+  --max-width: 60rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.55;
+}
+
+body {
+  margin: 0 auto;
+  max-width: var(--max-width);
+  padding: 1.5rem;
+}
+
+header,
+footer {
+  padding: 0.75rem 0;
+}
+
+header {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  margin-top: 3rem;
+  color: var(--muted);
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.tagline {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-style: italic;
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+}
+
+#projects-grid:empty {
+  min-height: 0.5rem;
+}

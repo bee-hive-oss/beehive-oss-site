@@ -1,0 +1,14 @@
+# Editor and OS debris
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Python bytecode if someone runs the checker
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/

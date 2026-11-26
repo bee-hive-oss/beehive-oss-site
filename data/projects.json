@@ -1,0 +1,92 @@
+{
+  "projects": [
+    {
+      "id": "ed-rs",
+      "name": "ed-rs",
+      "description": "A faithful Rust port of GNU ed.",
+      "upstream": "GNU ed",
+      "status": "complete",
+      "notes": "Shipped and complete."
+    },
+    {
+      "id": "patch-rs",
+      "name": "patch-rs",
+      "description": "A faithful Rust port of GNU patch.",
+      "upstream": "GNU patch",
+      "status": "in-progress",
+      "notes": "The port is underway."
+    },
+    {
+      "id": "sed-rs",
+      "name": "sed-rs",
+      "description": "A planned Rust port of GNU sed.",
+      "upstream": "GNU sed",
+      "status": "planned",
+      "notes": "Upcoming."
+    },
+    {
+      "id": "grep-rs",
+      "name": "grep-rs",
+      "description": "A planned Rust port of GNU grep.",
+      "upstream": "GNU grep",
+      "status": "planned",
+      "notes": "Upcoming."
+    },
+    {
+      "id": "gawk-rs",
+      "name": "gawk-rs",
+      "description": "A planned Rust port of GNU awk (gawk).",
+      "upstream": "GNU awk",
+      "status": "planned",
+      "notes": "Upcoming."
+    },
+    {
+      "id": "m4-rs",
+      "name": "m4-rs",
+      "description": "A planned Rust port of GNU M4.",
+      "upstream": "GNU M4",
+      "status": "planned",
+      "notes": "Upcoming."
+    },
+    {
+      "id": "bc-rs",
+      "name": "bc-rs",
+      "description": "A planned Rust port of GNU bc.",
+      "upstream": "GNU bc",
+      "status": "planned",
+      "notes": "Upcoming."
+    },
+    {
+      "id": "gzip-rs",
+      "name": "gzip-rs",
+      "description": "A planned Rust port of GNU gzip.",
+      "upstream": "GNU gzip",
+      "status": "planned",
+      "notes": "Upcoming."
+    },
+    {
+      "id": "cpio-rs",
+      "name": "cpio-rs",
+      "description": "A planned Rust port of GNU cpio.",
+      "upstream": "GNU cpio",
+      "status": "planned",
+      "notes": "Upcoming."
+    },
+    {
+      "id": "tar-rs",
+      "name": "tar-rs",
+      "description": "A planned Rust port of GNU tar.",
+      "upstream": "GNU tar",
+      "status": "planned",
+      "notes": "Upcoming."
+    },
+    {
+      "id": "make-rs",
+      "name": "make-rs",
+      "description": "A planned Rust port of GNU make.",
+      "upstream": "GNU make",
+      "status": "planned",
+      "notes": "Upcoming."
+    }
+  ]
+}
