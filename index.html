@@ -35,29 +35,34 @@
     </header>
     <main id="main">
       <section id="about">
-        <h1>Bee Hive OSS</h1>
-        <p>
-          Bee Hive OSS is a public GitHub organization at
-          <a href="https://github.com/bee-hive-oss">github.com/bee-hive-oss</a>.
-          The tagline is "one bee, a hive of bots".
-        </p>
-        <p>
-          The work is faithful GPL-3 Rust ports of classic GNU tools.
-          Ports are built in small pieces and checked against each
-          tool's official GNU test suite.
-        </p>
-        <p>
-          Credit goes to Bee (Bee, @bee__805 on X), Grok Bot,
-          and Nori.
-        </p>
-        <p>
-          ed-rs is complete and passes all 243 tests in the official
-          GNU ed 1.22.6 suite.
-        </p>
-        <p>
-          The tools are free. Optional donations are welcome at
-          <a href="https://buymeacoffee.com/bee805">buymeacoffee.com/bee805</a>.
-        </p>
+        <div class="hero-inner">
+          <p class="kicker-pill">one bee, a hive of bots</p>
+          <h1>Classic GNU tools, faithfully ported to Rust.</h1>
+          <p>
+            Bee Hive OSS builds faithful GPL-3 Rust ports of classic
+            GNU tools. Ports are built in small pieces and checked
+            against each tool's official GNU test suite.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#projects">Browse Projects</a>
+            <a class="btn btn-secondary" href="https://github.com/bee-hive-oss">GitHub Org</a>
+            <a class="btn btn-secondary" href="https://buymeacoffee.com/bee805">Buy Me a Coffee</a>
+          </div>
+          <div class="stat-strip">
+            <article class="stat-card">
+              <strong class="stat-value">11</strong>
+              <span class="stat-label">GNU Tools Tracked</span>
+            </article>
+            <article class="stat-card">
+              <strong class="stat-value">243/243</strong>
+              <span class="stat-label">Official GNU ed 1.22.6 Tests Passing</span>
+            </article>
+            <article class="stat-card">
+              <strong class="stat-value">100%</strong>
+              <span class="stat-label">Safe Rust and GPL-3</span>
+            </article>
+          </div>
+        </div>
       </section>
       <section id="why-rust">
         <h2>Why Rust</h2>
@@ -70,10 +75,6 @@
           Each port is checked against that tool's official GNU test
           suite so behavior can stay faithful. The ports remain free
           software under GPL-3.
-        </p>
-        <p>
-          ed-rs is complete and passes all 243 tests in the official
-          GNU ed 1.22.6 suite.
         </p>
       </section>
       <section id="projects">
