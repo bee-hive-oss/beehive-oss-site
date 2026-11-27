@@ -1,0 +1,8 @@
+[publish]
+github_tests = false
+
+[scoreboard]
+auto = false
+
+[tests]
+command = "./check.sh"
