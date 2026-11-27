@@ -32,9 +32,12 @@ file. Until then, keep new behavior in the file the ticket already names.
   this repository are fine.
 - **No private or internal details.** This is a public-facing site.
   Use only public facts: the Bee Hive OSS GitHub organization, the
-  intended GitHub Pages URL, the tagline, credits, and honest project
-  status. Do not mention private infrastructure, internal tools, or
-  private business matters.
+  fact that the public site is published on Cloudflare Pages, the
+  tagline, credits, and honest project status. Do not invent a live
+  site URL until this repository records one, and do not treat
+  https://bee-hive-oss.github.io as the intended public URL. Do not
+  mention private infrastructure, internal tools, or private business
+  matters.
 - **Stay honest.** Do not invent live repository URLs, download links,
   test scores, star counts, or other metrics. If a port has no public
   URL yet, omit the link. Keep statuses truthful: complete, in-progress,
