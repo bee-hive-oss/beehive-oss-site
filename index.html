@@ -4,30 +4,70 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Bee Hive OSS</title>
+    <meta name="description" content="Bee Hive OSS, one bee, a hive of bots. Faithful GPL-3 Rust ports of classic GNU tools.">
+    <meta property="og:title" content="Bee Hive OSS">
+    <meta property="og:description" content="one bee, a hive of bots">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Bee Hive OSS">
+    <meta name="twitter:description" content="one bee, a hive of bots">
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
     <header>
       <p class="brand">Bee Hive OSS</p>
       <p class="tagline">one bee, a hive of bots</p>
       <nav>
         <ul>
           <li><a href="#about">About</a></li>
+          <li><a href="#why-rust">Why Rust</a></li>
           <li><a href="#projects">Projects</a></li>
         </ul>
       </nav>
+      <button type="button" id="theme-toggle">Toggle color theme</button>
     </header>
-    <main>
+    <main id="main">
       <section id="about">
         <h1>Bee Hive OSS</h1>
         <p>
-          Bee Hive OSS is a public open-source effort to port classic
-          GNU tools to Rust, keeping the tools free under GPL-3.
+          Bee Hive OSS is a public GitHub organization at
+          <a href="https://github.com/bee-hive-oss">github.com/bee-hive-oss</a>.
+          The tagline is "one bee, a hive of bots".
         </p>
         <p>
-          This starter page is a valid, dependency-free shell. Later
-          work will fill in the story, the projects grid, and the
-          visual design.
+          The work is faithful GPL-3 Rust ports of classic GNU tools.
+          Ports are built in small pieces and checked against each
+          tool's official GNU test suite.
+        </p>
+        <p>
+          Credit goes to Bee (Bee, @bee__805 on X), Grok Bot,
+          and Nori.
+        </p>
+        <p>
+          ed-rs is complete and passes all 243 tests in the official
+          GNU ed 1.22.6 suite.
+        </p>
+        <p>
+          The tools are free. Optional donations are welcome at
+          <a href="https://buymeacoffee.com/bee805">buymeacoffee.com/bee805</a>.
+        </p>
+      </section>
+      <section id="why-rust">
+        <h2>Why Rust</h2>
+        <p>
+          Bee Hive OSS ports these tools to Rust because Rust rules out
+          an entire class of C memory-safety bugs without giving up the
+          speed people expect from these tools.
+        </p>
+        <p>
+          Each port is checked against that tool's official GNU test
+          suite so behavior can stay faithful. The ports remain free
+          software under GPL-3.
+        </p>
+        <p>
+          ed-rs is complete and passes all 243 tests in the official
+          GNU ed 1.22.6 suite.
         </p>
       </section>
       <section id="projects">
@@ -38,6 +78,19 @@
           patch-rs is in progress, and the other listed GNU-to-Rust
           ports are planned.
         </p>
+        <form id="project-filters" action="#projects">
+          <label for="status-filter">Status
+            <select id="status-filter" name="status">
+              <option value="all">All statuses</option>
+              <option value="complete">Complete</option>
+              <option value="in-progress">In progress</option>
+              <option value="planned">Planned</option>
+            </select>
+          </label>
+          <label for="project-search">Search projects
+            <input id="project-search" name="q" type="search">
+          </label>
+        </form>
         <div id="projects-grid"></div>
       </section>
     </main>
@@ -45,6 +98,16 @@
       <p>
         Credited to Bee (Bee), Grok Bot, and Nori.
         The tools are free software under GPL-3.
+      </p>
+      <p>
+        <a href="https://github.com/bee-hive-oss">Bee Hive OSS on GitHub</a>
+      </p>
+      <p>
+        <a href="https://x.com/bee__805">Bee on X (@bee__805)</a>
+      </p>
+      <p>
+        Optional donations:
+        <a href="https://buymeacoffee.com/bee805">Buy Me a Coffee</a>
       </p>
     </footer>
     <script src="app.js" defer></script>
