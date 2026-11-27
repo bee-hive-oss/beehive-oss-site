@@ -6,7 +6,8 @@
       "description": "A faithful Rust port of GNU ed.",
       "upstream": "GNU ed",
       "status": "complete",
-      "notes": "Shipped and complete."
+      "notes": "Passes all 243 tests in the official GNU ed 1.22.6 suite.",
+      "url": "https://github.com/bee-hive-oss/ed-rs"
     },
     {
       "id": "patch-rs",
