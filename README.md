@@ -22,20 +22,16 @@ Then open http://127.0.0.1:8000/ in a browser. Serving through a local
 HTTP server matters because the projects grid loads the JSON data file
 with fetch, which some browsers block from a raw file path.
 
-## GitHub Pages
+## Cloudflare Pages
 
-The public site is meant to be published as the Bee Hive OSS GitHub
-Pages site at https://bee-hive-oss.github.io. On GitHub, that usually
-means a public repository named `bee-hive-oss.github.io` in the
-[bee-hive-oss](https://github.com/bee-hive-oss) organization, with Pages
-set to deploy the contents of `main` from the repository root.
+The public site is a zero-dependency static page (plain HTML, CSS, and
+vanilla JavaScript, no npm build step) published on Cloudflare Pages
+from the files in this repository. This repository does not record a
+live public URL, a custom domain, or a pages.dev address, so this page
+does not claim the site is already live. Do not treat
+https://bee-hive-oss.github.io as the intended public URL.
 
-This repository includes a `.nojekyll` file so GitHub Pages will not
-run Jekyll on the files. After Pages is enabled, a push to `main`
-should publish the site. No custom domain is configured here.
-
-Until Pages is turned on, treat https://bee-hive-oss.github.io as the
-intended public URL, not as a claim that the site is already live.
+A `.nojekyll` file is present because the site proof script requires it.
 
 ## Checks
 
@@ -68,4 +64,4 @@ GNU General Public License, version 3 or later. See `LICENSE`.
 
 Bee Hive OSS is credited to **Bee** (Bee, [@bee__805](https://x.com/bee__805)
 on X), **Grok Bot**, and **Nori**. The tools are free software. Optional
-donations are welcome; this repository does not invent a donations URL.
+donations are welcome at https://buymeacoffee.com/bee805.
