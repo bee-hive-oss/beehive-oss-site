@@ -66,25 +66,30 @@
       </section>
       <section id="why-rust">
         <h2>Why Rust</h2>
-        <p>
-          Bee Hive OSS ports these tools to Rust because Rust rules out
-          an entire class of C memory-safety bugs without giving up the
-          speed people expect from these tools.
-        </p>
-        <p>
-          Each port is checked against that tool's official GNU test
-          suite so behavior can stay faithful. The ports remain free
-          software under GPL-3.
-        </p>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <h3>Memory safety without giving up speed.</h3>
+            <p>
+              Bee Hive OSS ports these tools to Rust because Rust rules
+              out an entire class of C memory-safety bugs without giving
+              up the speed people expect from these tools.
+            </p>
+          </article>
+          <article class="feature-card">
+            <h3>Checked against official GNU tests.</h3>
+            <p>
+              Each port is checked against that tool's official GNU test
+              suite so behavior can stay faithful.
+            </p>
+          </article>
+          <article class="feature-card">
+            <h3>Free software under GPL-3.</h3>
+            <p>The ports remain free software under GPL-3.</p>
+          </article>
+        </div>
       </section>
       <section id="projects">
         <h2>Projects</h2>
-        <p>
-          Project cards will render here from the local projects data
-          file. Statuses in that file are honest: ed-rs is complete,
-          patch-rs is in progress, and the other listed GNU-to-Rust
-          ports are planned.
-        </p>
         <form id="project-filters" action="#projects">
           <label for="status-filter">Status
             <select id="status-filter" name="status">
