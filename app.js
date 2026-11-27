@@ -100,20 +100,59 @@
     }
   }
 
+  function statusText(status) {
+    if (status === "complete") {
+      return "Complete";
+    }
+    if (status === "in-progress") {
+      return "In Progress";
+    }
+    if (status === "planned") {
+      return "Planned";
+    }
+    return status || "";
+  }
+
+  function statusClass(status) {
+    if (status === "complete") {
+      return "status-pill status-complete";
+    }
+    if (status === "in-progress") {
+      return "status-pill status-in-progress";
+    }
+    if (status === "planned") {
+      return "status-pill status-planned";
+    }
+    return "status-pill";
+  }
+
   function renderCard(project) {
     var card = document.createElement("article");
     card.className = "project-card";
-    addText(card, "h3", project.name || "");
-    addText(card, "p", project.description || "");
-    addText(card, "p", "Upstream: " + (project.upstream || ""));
-    addText(card, "p", "Status: " + (project.status || ""));
-    if (project.notes) {
-      addText(card, "p", project.notes);
+    var title = addText(card, "h3", project.name || "");
+    title.className = "repo-title";
+    var pill = addText(card, "p", statusText(project.status));
+    pill.className = statusClass(project.status);
+    var chips = document.createElement("div");
+    chips.className = "meta-chips";
+    if (project.upstream) {
+      var upstream = addText(chips, "span", project.upstream);
+      upstream.className = "meta-chip";
     }
+    if (project.notes && project.notes !== "Upcoming.") {
+      var note = addText(chips, "span", project.notes);
+      note.className = "meta-chip";
+    }
+    if (chips.childNodes.length) {
+      card.appendChild(chips);
+    }
+    var summary = addText(card, "p", project.description || "");
+    summary.className = "card-summary";
     if (project.url) {
       var link = document.createElement("a");
       link.href = project.url;
-      link.textContent = project.name + " repository";
+      link.className = "btn btn-secondary card-link";
+      link.textContent = "View on GitHub";
       card.appendChild(link);
     }
     return card;
@@ -183,7 +222,9 @@
     }
     var name = (project.name || "").toLowerCase();
     var description = (project.description || "").toLowerCase();
-    return name.indexOf(query) !== -1 || description.indexOf(query) !== -1;
+    var upstream = (project.upstream || "").toLowerCase();
+    var notes = (project.notes || "").toLowerCase();
+    return name.indexOf(query) !== -1 || description.indexOf(query) !== -1 || upstream.indexOf(query) !== -1 || notes.indexOf(query) !== -1;
   }
 
   function paint(grid, empty, projects, status, query) {
@@ -202,11 +243,19 @@
   function bindFilters(grid, projects) {
     var form = ensureControls(grid);
     var empty = document.getElementById("projects-empty");
-    var status = document.getElementById("status-filter");
     var search = document.getElementById("project-search");
 
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+    });
+
     function currentStatus() {
-      return status ? status.value : "all";
+      var chosen = form.querySelector('input[name="status"]:checked');
+      if (chosen) {
+        return chosen.value;
+      }
+      var legacy = document.getElementById("status-filter");
+      return legacy ? legacy.value : "all";
     }
 
     function currentQuery() {
@@ -220,9 +269,7 @@
       paint(grid, empty, projects, currentStatus(), currentQuery());
     }
 
-    if (status) {
-      status.addEventListener("change", update);
-    }
+    form.addEventListener("change", update);
     if (search) {
       search.addEventListener("input", update);
     }
