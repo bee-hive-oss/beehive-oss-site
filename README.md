@@ -62,6 +62,6 @@ GNU General Public License, version 3 or later. See `LICENSE`.
 
 ## Credits
 
-Bee Hive OSS is credited to **Bee** (Bee, [@bee__805](https://x.com/bee__805)
+Bee Hive OSS is credited to **Bee** ([@bee__805](https://x.com/bee__805)
 on X), **Grok Bot**, and **Nori**. The tools are free software. Optional
 donations are welcome at https://buymeacoffee.com/bee805.
