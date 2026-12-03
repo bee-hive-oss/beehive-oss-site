@@ -48,8 +48,9 @@ SKIP_DIR_NAMES = {
 STYLE_EXEMPT = {"LICENSE"}
 
 ALLOWED_STATUSES = {"complete", "in-progress", "planned"}
-PROJECT_REQUIRED = ("id", "name", "description", "upstream", "status")
-PROJECT_OPTIONAL = {"notes", "url"}
+PROJECT_REQUIRED = ("id", "name", "description", "status")
+PROJECT_OPTIONAL = {"notes", "url", "upstream", "category"}
+PROJECT_CATEGORIES = {"gnu-port", "other"}
 REQUIRED_PROJECT_IDS = {
     "ed-rs",
     "patch-rs",
@@ -586,6 +587,27 @@ def check_projects_json(findings: Findings) -> None:
                 findings.fail(f"{prefix}.{key} must be a string")
             elif key in item and not item[key].strip():
                 findings.fail(f"{prefix}.{key} must be non-empty")
+        category = "gnu-port"
+        if "category" in item:
+            raw_category = item["category"]
+            if not isinstance(raw_category, str):
+                findings.fail(f"{prefix}.category must be a string")
+            elif not raw_category.strip():
+                findings.fail(f"{prefix}.category must be non-empty")
+            elif raw_category not in PROJECT_CATEGORIES:
+                findings.fail(
+                    f"{prefix}.category must be one of "
+                    + ", ".join(sorted(PROJECT_CATEGORIES))
+                )
+            else:
+                category = raw_category
+        if "upstream" in item:
+            if not isinstance(item["upstream"], str):
+                findings.fail(f"{prefix}.upstream must be a string")
+            elif not item["upstream"].strip():
+                findings.fail(f"{prefix}.upstream must be non-empty")
+        elif category == "gnu-port":
+            findings.fail(f"{prefix} missing required keys: upstream")
         ident = item.get("id")
         if isinstance(ident, str):
             if ident in seen_ids:
