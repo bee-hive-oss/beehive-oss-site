@@ -227,6 +227,32 @@
     return name.indexOf(query) !== -1 || description.indexOf(query) !== -1 || upstream.indexOf(query) !== -1 || notes.indexOf(query) !== -1;
   }
 
+  function ensureOtherEmpty(otherGrid) {
+    var empty = document.getElementById("other-projects-empty");
+    if (!empty) {
+      empty = document.createElement("p");
+      empty.id = "other-projects-empty";
+      empty.hidden = true;
+      empty.textContent = "No other projects match that filter.";
+      otherGrid.parentNode.insertBefore(empty, otherGrid.nextSibling);
+    }
+    return empty;
+  }
+
+  function splitByCategory(projects, hasOtherGrid) {
+    var ports = [];
+    var others = [];
+    var i;
+    for (i = 0; i < projects.length; i += 1) {
+      if (hasOtherGrid && projects[i].category === "other") {
+        others.push(projects[i]);
+      } else {
+        ports.push(projects[i]);
+      }
+    }
+    return { ports: ports, others: others };
+  }
+
   function paint(grid, empty, projects, status, query) {
     grid.textContent = "";
     var shown = 0;
@@ -240,9 +266,11 @@
     empty.hidden = shown !== 0;
   }
 
-  function bindFilters(grid, projects) {
+  function bindFilters(grid, projects, otherGrid) {
     var form = ensureControls(grid);
     var empty = document.getElementById("projects-empty");
+    var groups = splitByCategory(projects, !!otherGrid);
+    var otherEmpty = otherGrid ? ensureOtherEmpty(otherGrid) : null;
     var search = document.getElementById("project-search");
 
     form.addEventListener("submit", function (event) {
@@ -266,7 +294,12 @@
     }
 
     function update() {
-      paint(grid, empty, projects, currentStatus(), currentQuery());
+      var status = currentStatus();
+      var query = currentQuery();
+      paint(grid, empty, groups.ports, status, query);
+      if (otherGrid) {
+        paint(otherGrid, otherEmpty, groups.others, status, query);
+      }
     }
 
     form.addEventListener("change", update);
@@ -296,7 +329,7 @@
         if (!projects) {
           throw new Error("missing projects");
         }
-        bindFilters(grid, projects);
+        bindFilters(grid, projects, document.getElementById("other-projects-grid"));
       })
       .catch(function () {
         grid.textContent = "";
