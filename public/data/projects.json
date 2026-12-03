@@ -88,6 +88,70 @@
       "upstream": "GNU make 4.4.1",
       "status": "planned",
       "notes": "Official suite: 137 tests."
+    },
+    {
+      "id": "unwindowed",
+      "name": "unwindowed",
+      "description": "A privacy-first scanner that helps people move from Windows to Linux.",
+      "status": "in-progress",
+      "category": "other",
+      "notes": "Public release planned."
+    },
+    {
+      "id": "proof-ci",
+      "name": "Proof CI",
+      "description": "CI that makes people and agents prove a change before it merges.",
+      "status": "in-progress",
+      "category": "other",
+      "notes": "Public release planned."
+    },
+    {
+      "id": "darkcomb",
+      "name": "darkcomb",
+      "description": "Finds untested edge cases in GNU tools and their Rust ports.",
+      "status": "in-progress",
+      "category": "other",
+      "notes": "Public release planned."
+    },
+    {
+      "id": "library-of-truth",
+      "name": "Library of Truth",
+      "description": "A knowledge vault and rulebook that a bot team works from.",
+      "status": "in-progress",
+      "category": "other",
+      "notes": "Public release planned."
+    },
+    {
+      "id": "bee-stack",
+      "name": "bee-stack",
+      "description": "A guardrail plugin of rules and skills for AI coding agents.",
+      "status": "in-progress",
+      "category": "other",
+      "notes": "Public release planned."
+    },
+    {
+      "id": "bot-tool-dashboard",
+      "name": "Bot Tool Dashboard",
+      "description": "A Linux desktop dashboard that shows a bot team's status in one window.",
+      "status": "in-progress",
+      "category": "other",
+      "notes": "Public release planned."
+    },
+    {
+      "id": "lsa",
+      "name": "LSA",
+      "description": "Scrubs and analyzes agent session logs to make coding agents better.",
+      "status": "in-progress",
+      "category": "other",
+      "notes": "Public release planned."
+    },
+    {
+      "id": "the-hive",
+      "name": "The Hive",
+      "description": "The work-planning side of an AI-first git forge.",
+      "status": "in-progress",
+      "category": "other",
+      "notes": "Public release planned."
     }
   ]
 }
