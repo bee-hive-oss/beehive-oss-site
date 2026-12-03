@@ -20,6 +20,7 @@ from urllib.parse import unquote, urlparse
 
 
 ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "public"
 SITE_TEXT_SUFFIXES = {
     ".css",
     ".htm",
@@ -352,7 +353,7 @@ def resolve_local(url: str, from_dir: Path) -> Path | None:
 
 
 def check_html(findings: Findings) -> SiteHTMLParser:
-    path = ROOT / "index.html"
+    path = SITE / "index.html"
     if not path.is_file():
         findings.fail("missing index.html")
         return SiteHTMLParser()
@@ -442,7 +443,7 @@ def strip_css_comments_and_strings(text: str) -> str:
 
 
 def check_css(findings: Findings) -> None:
-    path = ROOT / "styles.css"
+    path = SITE / "styles.css"
     if not path.is_file():
         findings.fail("missing styles.css")
         return
@@ -476,7 +477,7 @@ def check_css(findings: Findings) -> None:
 
 
 def check_js(findings: Findings) -> None:
-    path = ROOT / "app.js"
+    path = SITE / "app.js"
     if not path.is_file():
         findings.fail("missing app.js")
         return
@@ -545,7 +546,7 @@ def balance_js(text: str) -> None:
 
 
 def check_projects_json(findings: Findings) -> None:
-    path = ROOT / "data" / "projects.json"
+    path = SITE / "data" / "projects.json"
     if not path.is_file():
         findings.fail("missing data/projects.json")
         return
@@ -616,11 +617,11 @@ def check_required_files(findings: Findings) -> None:
         "README.md",
         "AGENTS.md",
         ".gitignore",
-        ".nojekyll",
-        "index.html",
-        "styles.css",
-        "app.js",
-        "data/projects.json",
+        "public/.nojekyll",
+        "public/index.html",
+        "public/styles.css",
+        "public/app.js",
+        "public/data/projects.json",
         "check.sh",
         "tests/check_site.py",
     ]

@@ -14,11 +14,11 @@ One seat file owns one concern. Edit only the file(s) your ticket names.
 
 | File | Owns |
 |------|------|
-| index.html | Page structure, copy, landmarks, metadata, and asset links |
-| styles.css | Layout, color, typography, and theme rules |
-| app.js | Client behavior: rendering, filters, search, and theme toggle |
-| data/projects.json | Honest project records used by the projects grid |
-| favicon.svg | Site icon, once a ticket adds it |
+| public/index.html | Page structure, copy, landmarks, metadata, and asset links |
+| public/styles.css | Layout, color, typography, and theme rules |
+| public/app.js | Client behavior: rendering, filters, search, and theme toggle |
+| public/data/projects.json | Honest project records used by the projects grid |
+| public/favicon.svg | Site icon, once a ticket adds it |
 
 Later tickets may add a new seat file only when the ticket names that
 file. Until then, keep new behavior in the file the ticket already names.

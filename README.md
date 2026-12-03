@@ -15,7 +15,7 @@ ports move from planned, to in progress, to complete.
 From the repository root:
 
 ```sh
-python3 -m http.server 8000
+python3 -m http.server 8000 --directory public
 ```
 
 Then open http://127.0.0.1:8000/ in a browser. Serving through a local
@@ -31,7 +31,7 @@ live public URL, a custom domain, or a pages.dev address, so this page
 does not claim the site is already live. Do not treat
 https://bee-hive-oss.github.io as the intended public URL.
 
-A `.nojekyll` file is present because the site proof script requires it.
+A `public/.nojekyll` file is present because the site proof script requires it.
 
 ## Checks
 
@@ -40,7 +40,7 @@ The single proof entry point is `./check.sh`. It runs
 
 - HTML well-formedness and required landmarks (title, header, main,
   footer, and a top-level heading)
-- that `data/projects.json` is valid and matches the agreed schema
+- that `public/data/projects.json` is valid and matches the agreed schema
 - basic CSS and JavaScript syntax
 - that local `href` and `src` paths, and CSS `url()` paths, point at
   files in this repository
