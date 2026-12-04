@@ -353,6 +353,7 @@
         setPublishedCount("fuzz-corpus", counts.corpus);
         setPublishedCount("fuzz-crash-hang", counts.crash_and_hang_files);
         setPublishedCount("fuzz-disagreements", counts.disagreements);
+        setPublishedCount("hero-fuzz-corpus", counts.corpus);
       })
       .catch(function () {
         // A missing counts file leaves the HTML fallback in place.
