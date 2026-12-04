@@ -338,6 +338,61 @@
     node.textContent = String(value);
   }
 
+  function renderCaught(entries) {
+    var list = document.getElementById("caught-list");
+    if (!list) {
+      return;
+    }
+    var valid = [];
+    var i;
+    if (entries && typeof entries.length === "number") {
+      for (i = 0; i < entries.length; i += 1) {
+        var entry = entries[i];
+        if (!entry || typeof entry.text !== "string" || entry.text === "") {
+          continue;
+        }
+        if (typeof entry.url !== "string" || entry.url.indexOf("https://") !== 0) {
+          continue;
+        }
+        valid.push(entry);
+      }
+    }
+    list.textContent = "";
+    if (!valid.length) {
+      var empty = document.createElement("p");
+      empty.textContent = "Nothing published yet.";
+      list.appendChild(empty);
+      return;
+    }
+    for (i = 0; i < valid.length; i += 1) {
+      var line = document.createElement("p");
+      var link = document.createElement("a");
+      link.href = valid[i].url;
+      link.textContent = valid[i].text;
+      line.appendChild(link);
+      list.appendChild(line);
+    }
+  }
+
+  function loadCaught() {
+    if (!document.getElementById("caught-list")) {
+      return;
+    }
+    fetch("data/caught.json")
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("caught missing");
+        }
+        return response.json();
+      })
+      .then(function (data) {
+        renderCaught(data && data.entries);
+      })
+      .catch(function () {
+        renderCaught(null);
+      });
+  }
+
   function loadFuzzCounts() {
     fetch("data/darkcomb-counts.json")
       .then(function (response) {
@@ -429,6 +484,7 @@
     document.documentElement.classList.add("js-ready");
     initTheme();
     loadFuzzCounts();
+    loadCaught();
 
     var grid = document.getElementById("projects-grid");
     if (!grid) {
