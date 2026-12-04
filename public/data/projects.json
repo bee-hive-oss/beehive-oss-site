@@ -100,7 +100,7 @@
     {
       "id": "proof-ci",
       "name": "Proof CI",
-      "description": "CI that makes people and agents prove a change before it merges.",
+      "description": "CI that makes people and agents prove a change before it merges, and leaves a receipt someone else can open and check.",
       "status": "in-progress",
       "category": "other",
       "notes": "Public release planned."
@@ -116,7 +116,7 @@
     {
       "id": "library-of-truth",
       "name": "Library of Truth",
-      "description": "A knowledge vault and rulebook that a bot team works from.",
+      "description": "A knowledge vault and rulebook the bot team works from, so the rules for the work are written down where people can read them.",
       "status": "in-progress",
       "category": "other",
       "notes": "Public release planned."
@@ -148,7 +148,7 @@
     {
       "id": "the-hive",
       "name": "The Hive",
-      "description": "The work-planning side of an AI-first git forge.",
+      "description": "The work-planning side of an AI-first git forge. It turns goals into tickets, stacks the work, and keeps agents on a defined path.",
       "status": "in-progress",
       "category": "other",
       "notes": "Public release planned."
