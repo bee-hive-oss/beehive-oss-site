@@ -239,18 +239,55 @@
     return empty;
   }
 
-  function splitByCategory(projects, hasOtherGrid) {
-    var ports = [];
-    var others = [];
+  var FEATURED_ORDER = ["proof-ci", "library-of-truth", "the-hive"];
+
+  function isFeaturedId(id) {
     var i;
-    for (i = 0; i < projects.length; i += 1) {
-      if (hasOtherGrid && projects[i].category === "other") {
-        others.push(projects[i]);
-      } else {
-        ports.push(projects[i]);
+    for (i = 0; i < FEATURED_ORDER.length; i += 1) {
+      if (FEATURED_ORDER[i] === id) {
+        return true;
       }
     }
-    return { ports: ports, others: others };
+    return false;
+  }
+
+  function ensureFeaturedEmpty(featuredGrid) {
+    var empty = document.getElementById("featured-empty");
+    if (!empty) {
+      empty = document.createElement("p");
+      empty.id = "featured-empty";
+      empty.hidden = true;
+      empty.textContent = "No featured projects match that filter.";
+      featuredGrid.parentNode.insertBefore(empty, featuredGrid.nextSibling);
+    }
+    return empty;
+  }
+
+  function splitByCategory(projects, hasOtherGrid, hasFeaturedGrid) {
+    var ports = [];
+    var others = [];
+    var featuredById = {};
+    var i;
+    for (i = 0; i < projects.length; i += 1) {
+      var project = projects[i];
+      var id = project.id || "";
+      if (hasFeaturedGrid && isFeaturedId(id)) {
+        featuredById[id] = project;
+      } else if (hasOtherGrid && project.category === "other") {
+        others.push(project);
+      } else {
+        ports.push(project);
+      }
+    }
+    var featured = [];
+    if (hasFeaturedGrid) {
+      for (i = 0; i < FEATURED_ORDER.length; i += 1) {
+        if (featuredById[FEATURED_ORDER[i]]) {
+          featured.push(featuredById[FEATURED_ORDER[i]]);
+        }
+      }
+    }
+    return { ports: ports, others: others, featured: featured };
   }
 
   function paint(grid, empty, projects, status, query) {
@@ -269,8 +306,10 @@
   function bindFilters(grid, projects, otherGrid) {
     var form = ensureControls(grid);
     var empty = document.getElementById("projects-empty");
-    var groups = splitByCategory(projects, !!otherGrid);
+    var featuredGrid = document.getElementById("featured-grid");
+    var groups = splitByCategory(projects, !!otherGrid, !!featuredGrid);
     var otherEmpty = otherGrid ? ensureOtherEmpty(otherGrid) : null;
+    var featuredEmpty = featuredGrid ? ensureFeaturedEmpty(featuredGrid) : null;
     var search = document.getElementById("project-search");
 
     form.addEventListener("submit", function (event) {
@@ -296,8 +335,11 @@
     function update() {
       var status = currentStatus();
       var query = currentQuery();
+      if (featuredGrid && featuredEmpty) {
+        paint(featuredGrid, featuredEmpty, groups.featured, status, query);
+      }
       paint(grid, empty, groups.ports, status, query);
-      if (otherGrid) {
+      if (otherGrid && otherEmpty) {
         paint(otherGrid, otherEmpty, groups.others, status, query);
       }
     }
