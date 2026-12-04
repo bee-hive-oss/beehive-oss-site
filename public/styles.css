@@ -520,7 +520,8 @@ footer.site-footer {
 }
 
 .footer-credits,
-.footer-legal {
+.footer-legal,
+.footer-scale {
   margin: 0;
   color: var(--muted);
 }
