@@ -239,7 +239,7 @@
     return empty;
   }
 
-  var FEATURED_ORDER = ["proof-ci", "library-of-truth", "the-hive"];
+  var FEATURED_ORDER = ["darkcomb", "proof-ci", "library-of-truth", "the-hive"];
 
   function isFeaturedId(id) {
     var i;
@@ -301,6 +301,46 @@
       }
     }
     empty.hidden = shown !== 0;
+  }
+
+  function applyDarkcombCard(projects, card) {
+    if (!card || card.id !== "darkcomb") {
+      return;
+    }
+    var i;
+    for (i = 0; i < projects.length; i += 1) {
+      var project = projects[i];
+      if (!project || project.id !== "darkcomb") {
+        continue;
+      }
+      if (typeof card.description === "string") {
+        project.description = card.description;
+      }
+      if (typeof card.url === "string") {
+        project.url = card.url;
+      }
+      if (typeof card.notes === "string") {
+        project.notes = card.notes;
+      }
+      return;
+    }
+  }
+
+  function loadDarkcombCard(projects) {
+    return fetch("data/darkcomb-card.json")
+      .then(function (response) {
+        if (!response.ok) {
+          return null;
+        }
+        return response.json();
+      })
+      .then(function (card) {
+        applyDarkcombCard(projects, card);
+        return projects;
+      })
+      .catch(function () {
+        return projects;
+      });
   }
 
   function bindFilters(grid, projects, otherGrid) {
@@ -371,6 +411,9 @@
         if (!projects) {
           throw new Error("missing projects");
         }
+        return loadDarkcombCard(projects);
+      })
+      .then(function (projects) {
         bindFilters(grid, projects, document.getElementById("other-projects-grid"));
       })
       .catch(function () {
