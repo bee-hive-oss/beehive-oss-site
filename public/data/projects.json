@@ -99,7 +99,7 @@
     },
     {
       "id": "proof-ci",
-      "name": "Proof CI",
+      "name": "CI/CD",
       "description": "CI that makes people and agents prove a change before it merges, and leaves a receipt someone else can open and check.",
       "status": "in-progress",
       "category": "other",
