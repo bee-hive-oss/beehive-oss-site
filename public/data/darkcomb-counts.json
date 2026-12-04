@@ -1,0 +1,13 @@
+{
+  "schema": "beehive-oss-site.darkcomb-counts.v1",
+  "source": "GitHub Actions Fuzz job log",
+  "source_url": "https://github.com/bee-hive-oss/darkcomb/actions/runs/47339241054",
+  "source_commit": "d3414c952754193a03081e82dd536fd6f5a97684",
+  "target": "patch",
+  "completed_chunks": 1,
+  "pieces": 4,
+  "corpus": 4292,
+  "crash_and_hang_files": 9,
+  "disagreements": null,
+  "paths": null
+}

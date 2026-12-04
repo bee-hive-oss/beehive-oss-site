@@ -326,6 +326,39 @@
     }
   }
 
+  function isPublishedCount(value) {
+    return typeof value === "number" && isFinite(value) && Math.floor(value) === value;
+  }
+
+  function setPublishedCount(id, value) {
+    var node = document.getElementById(id);
+    if (!node || !isPublishedCount(value)) {
+      return;
+    }
+    node.textContent = String(value);
+  }
+
+  function loadFuzzCounts() {
+    fetch("data/darkcomb-counts.json")
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("counts missing");
+        }
+        return response.json();
+      })
+      .then(function (counts) {
+        if (!counts) {
+          return;
+        }
+        setPublishedCount("fuzz-corpus", counts.corpus);
+        setPublishedCount("fuzz-crash-hang", counts.crash_and_hang_files);
+        setPublishedCount("fuzz-disagreements", counts.disagreements);
+      })
+      .catch(function () {
+        // A missing counts file leaves the HTML fallback in place.
+      });
+  }
+
   function loadDarkcombCard(projects) {
     return fetch("data/darkcomb-card.json")
       .then(function (response) {
@@ -394,6 +427,7 @@
   ready(function () {
     document.documentElement.classList.add("js-ready");
     initTheme();
+    loadFuzzCounts();
 
     var grid = document.getElementById("projects-grid");
     if (!grid) {
