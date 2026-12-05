@@ -570,6 +570,42 @@ button {
   min-height: 0.5rem;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+.waiting-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  max-width: 40rem;
+  padding: 1.15rem 1.2rem 1.2rem;
+  background: var(--card);
+  border: 1px dashed color-mix(in srgb, var(--gold) 45%, var(--border));
+  border-radius: 0.7rem;
+}
+
+.hex-icon {
+  display: block;
+  width: 1.35rem;
+  height: 1.5rem;
+  margin-bottom: 0.25rem;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.waiting-title {
+  margin: 0;
+  font-weight: 750;
+  color: var(--fg);
+}
+
+.waiting-copy {
+  margin: 0;
+  color: var(--muted);
+}
+
 #featured-empty,
 #projects-empty,
 #other-projects-empty {

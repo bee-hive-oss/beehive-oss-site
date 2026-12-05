@@ -61,8 +61,8 @@
               <strong class="stat-value">243/243</strong>
               <span class="stat-label">Official GNU ed 1.22.6 Tests Passing</span>
             </article>
-            <article class="stat-card">
-              <strong class="stat-value" id="hero-fuzz-corpus">not published yet</strong>
+            <article class="stat-card" hidden>
+              <strong class="stat-value" id="hero-fuzz-corpus"></strong>
               <span class="stat-label">Fuzz corpus files, GNU patch</span>
             </article>
           </div>
@@ -87,22 +87,27 @@
           <h3 id="fuzz-rounds">Fuzz rounds</h3>
           <p>
             These numbers are copied from darkcomb's published GNU patch
-            Fuzz reports. A field that is not in those reports is not
-            published yet.
+            Fuzz reports. A field that is not in those reports is left
+            off this page.
           </p>
-          <div class="stat-strip">
-            <article class="stat-card">
-              <strong class="stat-value" id="fuzz-corpus">not published yet</strong>
+          <div class="stat-strip" id="fuzz-stats">
+            <article class="stat-card" hidden>
+              <strong class="stat-value" id="fuzz-corpus"></strong>
               <span class="stat-label">Fuzz corpus files</span>
             </article>
-            <article class="stat-card">
-              <strong class="stat-value" id="fuzz-crash-hang">not published yet</strong>
+            <article class="stat-card" hidden>
+              <strong class="stat-value" id="fuzz-crash-hang"></strong>
               <span class="stat-label">Crash and hang files</span>
             </article>
-            <article class="stat-card">
-              <strong class="stat-value" id="fuzz-disagreements">not published yet</strong>
+            <article class="stat-card" hidden>
+              <strong class="stat-value" id="fuzz-disagreements"></strong>
               <span class="stat-label">C vs Rust disagreements</span>
             </article>
+          </div>
+          <div class="waiting-card" id="fuzz-waiting">
+            <span class="hex-icon" aria-hidden="true"></span>
+            <p class="waiting-title">First fuzz round lands soon</p>
+            <p class="waiting-copy">When darkcomb publishes a fuzz report, the numbers will show up here.</p>
           </div>
         </div>
         <div class="proof-block">
@@ -111,7 +116,11 @@
             A receipt is proof you can open and check, not a screenshot
             or a claim on this page.
           </p>
-          <p>A public receipt is not published yet.</p>
+          <div class="waiting-card" id="receipt-waiting">
+            <span class="hex-icon" aria-hidden="true"></span>
+            <p class="waiting-title">First public receipt lands soon</p>
+            <p class="waiting-copy">A real receipt will land here when one is published.</p>
+          </div>
         </div>
         <div class="proof-block">
           <h3 id="caught">Caught it</h3>

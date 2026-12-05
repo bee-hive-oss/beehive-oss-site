@@ -330,12 +330,52 @@
     return typeof value === "number" && isFinite(value) && Math.floor(value) === value;
   }
 
+  function statCardOf(node) {
+    var card = node;
+    while (card && !(card.classList && card.classList.contains("stat-card"))) {
+      card = card.parentNode;
+    }
+    return card;
+  }
+
   function setPublishedCount(id, value) {
     var node = document.getElementById(id);
-    if (!node || !isPublishedCount(value)) {
-      return;
+    if (!node) {
+      return false;
+    }
+    var card = statCardOf(node);
+    if (!isPublishedCount(value)) {
+      if (card) {
+        card.hidden = true;
+      }
+      return false;
     }
     node.textContent = String(value);
+    if (card) {
+      card.hidden = false;
+    }
+    return true;
+  }
+
+  function showFuzzWaiting(show) {
+    var waiting = document.getElementById("fuzz-waiting");
+    if (waiting) {
+      waiting.hidden = !show;
+    }
+  }
+
+  function makeWaitingCard(title, copy) {
+    var card = document.createElement("div");
+    card.className = "waiting-card";
+    var icon = document.createElement("span");
+    icon.className = "hex-icon";
+    icon.setAttribute("aria-hidden", "true");
+    card.appendChild(icon);
+    var heading = addText(card, "p", title);
+    heading.className = "waiting-title";
+    var line = addText(card, "p", copy);
+    line.className = "waiting-copy";
+    return card;
   }
 
   function renderCaught(entries) {
@@ -359,9 +399,10 @@
     }
     list.textContent = "";
     if (!valid.length) {
-      var empty = document.createElement("p");
-      empty.textContent = "Nothing published yet.";
-      list.appendChild(empty);
+      list.appendChild(makeWaitingCard(
+        "First catch lands soon",
+        "When a published bug has a link you can open and check, it will show up here."
+      ));
       return;
     }
     for (i = 0; i < valid.length; i += 1) {
@@ -403,15 +444,19 @@
       })
       .then(function (counts) {
         if (!counts) {
+          showFuzzWaiting(true);
           return;
         }
-        setPublishedCount("fuzz-corpus", counts.corpus);
-        setPublishedCount("fuzz-crash-hang", counts.crash_and_hang_files);
-        setPublishedCount("fuzz-disagreements", counts.disagreements);
+        var shown = false;
+        shown = setPublishedCount("fuzz-corpus", counts.corpus) || shown;
+        shown = setPublishedCount("fuzz-crash-hang", counts.crash_and_hang_files) || shown;
+        shown = setPublishedCount("fuzz-disagreements", counts.disagreements) || shown;
         setPublishedCount("hero-fuzz-corpus", counts.corpus);
+        showFuzzWaiting(!shown);
       })
       .catch(function () {
-        // A missing counts file leaves the HTML fallback in place.
+        // A missing counts file keeps the stat cards hidden and shows the waiting card.
+        showFuzzWaiting(true);
       });
   }
 
