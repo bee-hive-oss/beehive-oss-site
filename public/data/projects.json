@@ -77,7 +77,8 @@
       "description": "A planned Rust port of GNU cpio.",
       "upstream": "GNU cpio 2.15",
       "status": "planned",
-      "notes": "Official suite: 17 tests."
+      "notes": "Official suite: 17 tests.",
+      "url": "https://github.com/bee-hive-oss/cpio-rs"
     },
     {
       "id": "tar-rs",
@@ -119,7 +120,8 @@
       "description": "Finds untested edge cases in GNU tools and their Rust ports.",
       "status": "in-progress",
       "category": "other",
-      "notes": "Public release planned."
+      "notes": "Public release planned.",
+      "url": "https://github.com/bee-hive-oss/darkcomb"
     },
     {
       "id": "library-of-truth",
