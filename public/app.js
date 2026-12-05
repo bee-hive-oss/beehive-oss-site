@@ -340,6 +340,9 @@
 
   var COUNT_MS = 1100;
   var countObserver = null;
+  var fuzzCounts = null;
+  var spotlightCounted = false;
+  var repaintProjects = null;
 
   function prefersReducedMotion() {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -406,6 +409,9 @@
           if (entries[i].isIntersecting) {
             countObserver.unobserve(entries[i].target);
             entries[i].target.setAttribute("data-counted", "true");
+            if (entries[i].target.getAttribute("data-spotlight") === "true") {
+              spotlightCounted = true;
+            }
             animateCount(entries[i].target);
           }
         }
@@ -564,6 +570,10 @@
         setPublishedCount("hero-fuzz-corpus", counts.corpus);
         showFuzzWaiting(!shown);
         showUpdated(counts);
+        fuzzCounts = counts;
+        if (repaintProjects) {
+          repaintProjects();
+        }
       })
       .catch(function () {
         // A missing counts file keeps the stat cards hidden and shows the waiting card.
@@ -588,6 +598,75 @@
       });
   }
 
+  var SPOTLIGHT_FIELDS = [
+    ["corpus", "Fuzz corpus files"],
+    ["crash_and_hang_files", "Crash and hang files"],
+    ["disagreements", "C vs Rust disagreements"]
+  ];
+
+  function buildSpotlightStats(counts) {
+    if (!counts) {
+      return null;
+    }
+    var group = document.createElement("div");
+    group.className = "spotlight-stats";
+    var i;
+    for (i = 0; i < SPOTLIGHT_FIELDS.length; i += 1) {
+      var value = counts[SPOTLIGHT_FIELDS[i][0]];
+      if (!isPublishedCount(value)) {
+        continue;
+      }
+      var tile = document.createElement("div");
+      tile.className = "spotlight-stat";
+      var number = addText(tile, "strong", String(value));
+      number.className = "spotlight-value";
+      number.setAttribute("data-count", String(value));
+      number.setAttribute("data-spotlight", "true");
+      if (spotlightCounted) {
+        number.setAttribute("data-counted", "true");
+      }
+      var label = addText(tile, "span", SPOTLIGHT_FIELDS[i][1]);
+      label.className = "spotlight-label";
+      group.appendChild(tile);
+    }
+    return group.childNodes.length ? group : null;
+  }
+
+  function paintSpotlight(container, project, status, query) {
+    container.textContent = "";
+    if (!project || !matches(project, status, query)) {
+      return false;
+    }
+    var card = renderCard(project);
+    card.className = "project-card spotlight-card";
+    var copy = document.createElement("div");
+    copy.className = "spotlight-copy";
+    while (card.firstChild) {
+      copy.appendChild(card.firstChild);
+    }
+    card.appendChild(copy);
+    if (fuzzCounts && typeof fuzzCounts.target === "string" && fuzzCounts.target.replace(/^\s+|\s+$/g, "") !== "") {
+      var target = document.createElement("p");
+      target.className = "spotlight-target";
+      target.textContent = "Fuzz target: GNU " + fuzzCounts.target;
+      var link = copy.querySelector(".card-link");
+      copy.insertBefore(target, link);
+    }
+    var stats = buildSpotlightStats(fuzzCounts);
+    if (stats) {
+      card.appendChild(stats);
+    }
+    container.appendChild(card);
+    if (stats) {
+      var values = stats.querySelectorAll("[data-count]");
+      var i;
+      for (i = 0; i < values.length; i += 1) {
+        watchCount(values[i]);
+      }
+    }
+    return true;
+  }
+
   function bindFilters(grid, projects, otherGrid) {
     var form = ensureControls(grid);
     var empty = document.getElementById("projects-empty");
@@ -596,6 +675,20 @@
     var otherEmpty = otherGrid ? ensureOtherEmpty(otherGrid) : null;
     var featuredEmpty = featuredGrid ? ensureFeaturedEmpty(featuredGrid) : null;
     var search = document.getElementById("project-search");
+    var spotlight = document.getElementById("featured-spotlight");
+    var spotlightProject = null;
+    var featuredRest = groups.featured;
+    if (spotlight) {
+      featuredRest = [];
+      var k;
+      for (k = 0; k < groups.featured.length; k += 1) {
+        if (groups.featured[k].id === "darkcomb") {
+          spotlightProject = groups.featured[k];
+        } else {
+          featuredRest.push(groups.featured[k]);
+        }
+      }
+    }
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -620,8 +713,12 @@
     function update() {
       var status = currentStatus();
       var query = currentQuery();
+      var spotlightShown = spotlight ? paintSpotlight(spotlight, spotlightProject, status, query) : false;
       if (featuredGrid && featuredEmpty) {
-        paint(featuredGrid, featuredEmpty, groups.featured, status, query);
+        paint(featuredGrid, featuredEmpty, featuredRest, status, query);
+        if (spotlightShown) {
+          featuredEmpty.hidden = true;
+        }
       }
       paint(grid, empty, groups.ports, status, query);
       if (otherGrid && otherEmpty) {
@@ -633,6 +730,7 @@
     if (search) {
       search.addEventListener("input", update);
     }
+    repaintProjects = update;
     update();
   }
 
