@@ -37,20 +37,45 @@
     <main id="main">
       <section id="about">
         <div class="hero-inner">
-          <p class="kicker-pill">one bee, a hive of bots</p>
-          <h1>Don't trust the bots. Check the receipt.</h1>
-          <p>
-            Bee Hive OSS is one bee and a hive of bots. The work that
-            makes this different is verifiable proof: darkcomb, the CI
-            project, the Library of Truth, and The Hive. The GNU tool
-            ports are part of that work, and each port is checked
-            against that tool's official GNU test suite.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#featured">See featured work</a>
-            <a class="btn btn-secondary" href="#receipt">Check a receipt</a>
-            <a class="btn btn-secondary" href="https://github.com/bee-hive-oss">GitHub Org</a>
-            <a class="btn btn-secondary" href="https://buymeacoffee.com/bee805">Buy Me a Coffee</a>
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="kicker-pill">one bee, a hive of bots</p>
+              <h1>Don't trust the bots. Check the receipt.</h1>
+              <p>
+                Bee Hive OSS is one bee and a hive of bots. The work that
+                makes this different is verifiable proof: darkcomb, the CI
+                project, the Library of Truth, and The Hive. The GNU tool
+                ports are part of that work, and each port is checked
+                against that tool's official GNU test suite.
+              </p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="#featured">See featured work</a>
+                <a class="btn btn-secondary" href="#receipt">Check a receipt</a>
+                <a class="btn btn-secondary" href="https://github.com/bee-hive-oss">GitHub Org</a>
+                <a class="btn btn-secondary" href="https://buymeacoffee.com/bee805">Buy Me a Coffee</a>
+              </div>
+            </div>
+            <figure class="receipt-figure">
+              <figcaption class="receipt-label">Example receipt</figcaption>
+              <div class="receipt" role="img" aria-label="Example receipt. Sample values only. Repo example-rs, commit abc1234, official GNU test suite, result PASS 12 of 12.">
+                <div class="receipt-zigzag receipt-zigzag-top" aria-hidden="true"></div>
+                <div class="receipt-body">
+                  <p class="receipt-brand">BEE HIVE OSS</p>
+                  <p class="receipt-sub">Check the receipt</p>
+                  <hr class="receipt-rule">
+                  <dl class="receipt-fields">
+                    <div><dt>REPO</dt><dd>example-rs</dd></div>
+                    <div><dt>COMMIT</dt><dd>abc1234</dd></div>
+                    <div><dt>CHECK</dt><dd>official GNU test suite</dd></div>
+                    <div><dt>RESULT</dt><dd>PASS 12/12</dd></div>
+                  </dl>
+                  <hr class="receipt-rule">
+                  <p class="receipt-note">Sample only. Not a real run.</p>
+                  <span class="receipt-stamp" aria-hidden="true">PASS</span>
+                </div>
+                <div class="receipt-zigzag receipt-zigzag-bottom" aria-hidden="true"></div>
+              </div>
+            </figure>
           </div>
           <div class="stat-strip">
             <article class="stat-card">
@@ -120,7 +145,7 @@
           <div class="waiting-card" id="receipt-waiting">
             <span class="hex-icon" aria-hidden="true"></span>
             <p class="waiting-title">First public receipt lands soon</p>
-            <p class="waiting-copy">A real receipt will land here when one is published.</p>
+            <p class="waiting-copy">The receipt at the top of this page is an example only. A real receipt will land here when one is published.</p>
           </div>
         </div>
         <div class="proof-block">

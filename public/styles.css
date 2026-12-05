@@ -312,6 +312,133 @@ a {
   margin: 1.25rem 0 1.75rem;
 }
 
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+  align-items: start;
+}
+
+.hero-copy {
+  min-width: 0;
+}
+
+.receipt-figure {
+  --paper: #f4ebd8;
+  --paper-ink: #1c1916;
+  --paper-muted: #5a5148;
+  width: 100%;
+  max-width: 22rem;
+  margin: 0 0 0.5rem;
+}
+
+.receipt-label {
+  margin: 0 0 0.7rem;
+  color: var(--gold-text);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.receipt {
+  color: var(--paper-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  filter: drop-shadow(0 18px 26px rgba(28, 25, 22, 0.38));
+}
+
+.receipt-zigzag {
+  height: 12px;
+  background-size: 16px 16px;
+  background-repeat: repeat-x;
+}
+
+.receipt-zigzag-top {
+  background-image:
+    linear-gradient(45deg, var(--paper) 50%, transparent 50%),
+    linear-gradient(-45deg, var(--paper) 50%, transparent 50%);
+  background-position: 0 0;
+}
+
+.receipt-zigzag-bottom {
+  background-image:
+    linear-gradient(135deg, var(--paper) 50%, transparent 50%),
+    linear-gradient(225deg, var(--paper) 50%, transparent 50%);
+  background-position: 0 -4px;
+}
+
+.receipt-body {
+  position: relative;
+  padding: 1.2rem 1.3rem 2.6rem;
+  background: var(--paper);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.receipt-brand {
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.receipt-sub {
+  margin: 0.2rem auto 0;
+  text-align: center;
+  color: var(--paper-muted);
+  font-size: 0.8rem;
+}
+
+.receipt-rule {
+  margin: 0.9rem 0;
+  border: 0;
+  border-top: 1px dashed var(--paper-muted);
+}
+
+.receipt-fields {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.receipt-fields div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.receipt-fields dt {
+  color: var(--paper-muted);
+}
+
+.receipt-fields dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+}
+
+.receipt-note {
+  margin: 0;
+  padding-right: 6.5rem;
+  color: var(--paper-muted);
+  font-size: 0.78rem;
+}
+
+.receipt-stamp {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 0.85rem;
+  padding: 0.1rem 0.55rem;
+  border: 3px solid #0d5a30;
+  border-radius: 0.3rem;
+  color: #0d5a30;
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  transform: rotate(-18deg);
+}
+
 .btn,
 .card-link {
   display: inline-flex;
@@ -711,6 +838,19 @@ summary:focus-visible,
 }
 
 @media (min-width: 48rem) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr);
+  }
+
+  .receipt-figure {
+    justify-self: end;
+    margin-top: 0.5rem;
+  }
+
+  .receipt {
+    transform: rotate(-1.4deg);
+  }
+
   .stat-strip,
   .feature-grid,
   #featured-grid,
