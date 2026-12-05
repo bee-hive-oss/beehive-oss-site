@@ -24,14 +24,10 @@
         <div class="header-actions">
           <nav class="site-nav">
             <ul>
-              <li><a href="#about">About</a></li>
               <li><a href="#featured">Featured</a></li>
-              <li><a href="#fuzz-rounds">Fuzz rounds</a></li>
-              <li><a href="#receipt">Check a receipt</a></li>
-              <li><a href="#caught">Caught it</a></li>
-              <li><a href="#why-rust">Why Rust</a></li>
+              <li><a href="#proof">Proof</a></li>
               <li><a href="#projects">Projects</a></li>
-              <li><a href="#other-projects">Other projects</a></li>
+              <li><a href="#why-rust">Why Rust?</a></li>
             </ul>
           </nav>
           <button type="button" id="theme-toggle" class="theme-toggle-pill">Toggle color theme</button>
@@ -80,43 +76,51 @@
         </p>
         <div id="featured-grid"></div>
       </section>
-      <section id="fuzz-rounds">
-        <h2>Fuzz rounds</h2>
-        <p>
-          These numbers are copied from darkcomb's published GNU patch
-          Fuzz reports. A field that is not in those reports is not
-          published yet.
-        </p>
-        <div class="stat-strip">
-          <article class="stat-card">
-            <strong class="stat-value" id="fuzz-corpus">not published yet</strong>
-            <span class="stat-label">Fuzz corpus files</span>
-          </article>
-          <article class="stat-card">
-            <strong class="stat-value" id="fuzz-crash-hang">not published yet</strong>
-            <span class="stat-label">Crash and hang files</span>
-          </article>
-          <article class="stat-card">
-            <strong class="stat-value" id="fuzz-disagreements">not published yet</strong>
-            <span class="stat-label">C vs Rust disagreements</span>
-          </article>
-        </div>
-      </section>
-      <section id="receipt">
-        <h2>Check a receipt</h2>
+      <section id="proof">
+        <h2>Proof</h2>
         <p>
           A receipt is proof you can open and check, not a screenshot
-          or a claim on this page.
+          or a claim on this page. Fuzz numbers, receipts, and caught
+          bugs all live here once they are published.
         </p>
-        <p>A public receipt is not published yet.</p>
-      </section>
-      <section id="caught">
-        <h2>Caught it</h2>
-        <p>
-          One line for each published bug, with a link you can open
-          and check.
-        </p>
-        <div id="caught-list"></div>
+        <div class="proof-block">
+          <h3 id="fuzz-rounds">Fuzz rounds</h3>
+          <p>
+            These numbers are copied from darkcomb's published GNU patch
+            Fuzz reports. A field that is not in those reports is not
+            published yet.
+          </p>
+          <div class="stat-strip">
+            <article class="stat-card">
+              <strong class="stat-value" id="fuzz-corpus">not published yet</strong>
+              <span class="stat-label">Fuzz corpus files</span>
+            </article>
+            <article class="stat-card">
+              <strong class="stat-value" id="fuzz-crash-hang">not published yet</strong>
+              <span class="stat-label">Crash and hang files</span>
+            </article>
+            <article class="stat-card">
+              <strong class="stat-value" id="fuzz-disagreements">not published yet</strong>
+              <span class="stat-label">C vs Rust disagreements</span>
+            </article>
+          </div>
+        </div>
+        <div class="proof-block">
+          <h3 id="receipt">Check a receipt</h3>
+          <p>
+            A receipt is proof you can open and check, not a screenshot
+            or a claim on this page.
+          </p>
+          <p>A public receipt is not published yet.</p>
+        </div>
+        <div class="proof-block">
+          <h3 id="caught">Caught it</h3>
+          <p>
+            One line for each published bug, with a link you can open
+            and check.
+          </p>
+          <div id="caught-list"></div>
+        </div>
       </section>
       <section id="why-rust">
         <h2>Why Rust</h2>
