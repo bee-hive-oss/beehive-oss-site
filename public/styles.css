@@ -376,9 +376,27 @@ a {
 .stat-card .stat-value,
 .stat-card strong {
   display: block;
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
-  line-height: 1.1;
+  font-size: clamp(2.15rem, 5vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
   color: var(--fg);
+}
+
+#about .stat-strip {
+  margin-top: 2.25rem;
+}
+
+#fuzz-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  max-width: 46rem;
+}
+
+.stats-updated {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 .stat-card .stat-label,

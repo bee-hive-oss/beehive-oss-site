@@ -338,6 +338,114 @@
     return card;
   }
 
+  var COUNT_MS = 1100;
+  var countObserver = null;
+
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function countTarget(node) {
+    var target = parseInt(node.getAttribute("data-count"), 10);
+    return isPublishedCount(target) ? target : null;
+  }
+
+  function formatCount(node, value) {
+    if (node.getAttribute("data-count-format") === "n/n") {
+      return value + "/" + value;
+    }
+    return String(value);
+  }
+
+  function finishCount(node) {
+    var target = countTarget(node);
+    if (target !== null) {
+      node.textContent = formatCount(node, target);
+    }
+    node.setAttribute("data-counted", "true");
+  }
+
+  function animateCount(node) {
+    var target = countTarget(node);
+    if (target === null) {
+      return;
+    }
+    var start = null;
+    function step(now) {
+      if (start === null) {
+        start = now;
+      }
+      var t = Math.min(1, (now - start) / COUNT_MS);
+      var eased = 1 - Math.pow(1 - t, 3);
+      node.textContent = formatCount(node, Math.round(target * eased));
+      if (t < 1) {
+        window.requestAnimationFrame(step);
+      } else {
+        finishCount(node);
+      }
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  function watchCount(node) {
+    if (!node || countTarget(node) === null) {
+      return;
+    }
+    if (node.getAttribute("data-counted") === "true") {
+      finishCount(node);
+      return;
+    }
+    if (prefersReducedMotion() || !("IntersectionObserver" in window) || !window.requestAnimationFrame) {
+      finishCount(node);
+      return;
+    }
+    if (!countObserver) {
+      countObserver = new IntersectionObserver(function (entries) {
+        var i;
+        for (i = 0; i < entries.length; i += 1) {
+          if (entries[i].isIntersecting) {
+            countObserver.unobserve(entries[i].target);
+            entries[i].target.setAttribute("data-counted", "true");
+            animateCount(entries[i].target);
+          }
+        }
+      }, { threshold: 0.4 });
+    }
+    node.textContent = formatCount(node, 0);
+    countObserver.observe(node);
+  }
+
+  function initCounts() {
+    var nodes = document.querySelectorAll("[data-count]");
+    var i;
+    for (i = 0; i < nodes.length; i += 1) {
+      var card = statCardOf(nodes[i]);
+      if (!card || !card.hidden) {
+        watchCount(nodes[i]);
+      }
+    }
+  }
+
+  var UPDATED_FIELDS = ["updated", "updated_at", "last_updated", "generated_at", "timestamp"];
+
+  function showUpdated(counts) {
+    var node = document.getElementById("hero-updated");
+    if (!node) {
+      return;
+    }
+    var i;
+    for (i = 0; i < UPDATED_FIELDS.length; i += 1) {
+      var value = counts && counts[UPDATED_FIELDS[i]];
+      if (typeof value === "string" && value.replace(/^\s+|\s+$/g, "") !== "") {
+        node.textContent = "Last updated " + value;
+        node.hidden = false;
+        return;
+      }
+    }
+    node.textContent = "";
+    node.hidden = true;
+  }
+
   function setPublishedCount(id, value) {
     var node = document.getElementById(id);
     if (!node) {
@@ -351,9 +459,11 @@
       return false;
     }
     node.textContent = String(value);
+    node.setAttribute("data-count", String(value));
     if (card) {
       card.hidden = false;
     }
+    watchCount(node);
     return true;
   }
 
@@ -453,6 +563,7 @@
         shown = setPublishedCount("fuzz-disagreements", counts.disagreements) || shown;
         setPublishedCount("hero-fuzz-corpus", counts.corpus);
         showFuzzWaiting(!shown);
+        showUpdated(counts);
       })
       .catch(function () {
         // A missing counts file keeps the stat cards hidden and shows the waiting card.
@@ -528,6 +639,7 @@
   ready(function () {
     document.documentElement.classList.add("js-ready");
     initTheme();
+    initCounts();
     loadFuzzCounts();
     loadCaught();
 
