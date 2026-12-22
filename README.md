@@ -24,11 +24,14 @@ with fetch, which some browsers block from a raw file path.
 
 ## Cloudflare Pages
 
+The live site is https://beehive-oss.pages.dev.
+
+- Live site: [beehive-oss.pages.dev](https://beehive-oss.pages.dev)
+- License: GPL-3.0-or-later (see `LICENSE`)
+
 The public site is a zero-dependency static page (plain HTML, CSS, and
 vanilla JavaScript, no npm build step) published on Cloudflare Pages
-from the files in this repository. This repository does not record a
-live public URL, a custom domain, or a pages.dev address, so this page
-does not claim the site is already live. Do not treat
+from the files in this repository. Do not treat
 https://bee-hive-oss.github.io as the intended public URL.
 
 A `public/.nojekyll` file is present because the site proof script requires it.
