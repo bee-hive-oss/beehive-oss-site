@@ -297,6 +297,20 @@ main > section,
   scroll-margin-top: 5.5rem;
 }
 
+@media (max-width: 42.49rem) {
+  main > section,
+  #proof h3 {
+    scroll-margin-top: 8.5rem;
+  }
+}
+
+@media (max-width: 32.99rem) {
+  main > section,
+  #proof h3 {
+    scroll-margin-top: 11rem;
+  }
+}
+
 #proof h3 {
   margin: 2rem 0 0.6rem;
   font-size: 1.2rem;
@@ -917,6 +931,13 @@ summary:focus-visible,
 }
 
 @media (max-width: 47.99rem) {
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding-block: 0.35rem;
+  }
+
   .filter-bar,
   #project-filters {
     flex-direction: column;
