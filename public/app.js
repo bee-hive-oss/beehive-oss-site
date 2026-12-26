@@ -358,7 +358,7 @@
     if (node.getAttribute("data-count-format") === "n/n") {
       return value + "/" + value;
     }
-    return String(value);
+    return formatNumber(value);
   }
 
   function finishCount(node) {
@@ -444,7 +444,7 @@
     for (i = 0; i < UPDATED_FIELDS.length; i += 1) {
       var value = counts && counts[UPDATED_FIELDS[i]];
       if (typeof value === "string" && value.replace(/^\s+|\s+$/g, "") !== "") {
-        node.textContent = "Last updated " + value;
+        node.textContent = "Last updated " + formatUtcTimestamp(value);
         node.hidden = false;
         return;
       }
@@ -465,7 +465,7 @@
       }
       return false;
     }
-    node.textContent = String(value);
+    node.textContent = formatNumber(value);
     node.setAttribute("data-count", String(value));
     if (card) {
       card.hidden = false;
@@ -621,7 +621,7 @@
       }
       var tile = document.createElement("div");
       tile.className = "spotlight-stat";
-      var number = addText(tile, "strong", String(value));
+      var number = addText(tile, "strong", formatNumber(value));
       number.className = "spotlight-value";
       number.setAttribute("data-count", String(value));
       number.setAttribute("data-spotlight", "true");
@@ -844,7 +844,7 @@
     }
     historyBox.hidden = !rows.length;
     if (shown && counts && isPublishedText(counts.updated_at)) {
-      meta.appendChild(document.createTextNode("Last nightly run " + counts.updated_at));
+      meta.appendChild(document.createTextNode("Last nightly run " + formatUtcTimestamp(counts.updated_at)));
       if (isPublishedText(counts.source_url) && counts.source_url.indexOf("https://") === 0) {
         meta.appendChild(document.createTextNode(" "));
         var link = addText(meta, "a", "View the run");
@@ -864,13 +864,25 @@
     }
     strip.textContent = "";
     var coverage = counts && counts.coverage;
+    var gnuPublished = false;
+    var corpusPublished = false;
     if (coverage && typeof coverage === "object") {
-      if (isPublishedNumber(coverage.gnu_suite_pct)) {
+      gnuPublished = isPublishedNumber(coverage.gnu_suite_pct);
+      corpusPublished = isPublishedNumber(coverage.darkcomb_corpus_pct);
+      if (gnuPublished) {
         addStatTile(strip, formatNumber(coverage.gnu_suite_pct) + "%", "Coverage from GNU's official test suite");
       }
-      if (isPublishedNumber(coverage.darkcomb_corpus_pct)) {
+      if (corpusPublished) {
         addStatTile(strip, formatNumber(coverage.darkcomb_corpus_pct) + "%", "Coverage from the darkcomb corpus");
       }
+    }
+    var copy = document.getElementById("coverage-gap-copy");
+    if (copy && gnuPublished && corpusPublished) {
+      copy.textContent = "How much of the fuzz target GNU's official test suite reaches, next to how much the darkcomb corpus reaches.";
+    } else if (copy && gnuPublished) {
+      copy.textContent = "How much of the fuzz target GNU's official test suite reaches. The darkcomb corpus coverage is not published yet.";
+    } else if (copy && corpusPublished) {
+      copy.textContent = "How much of the fuzz target the darkcomb corpus reaches. Coverage from GNU's official test suite is not published yet.";
     }
     block.hidden = strip.childNodes.length === 0;
   }
@@ -1064,7 +1076,7 @@
       feed.appendChild(disclosure);
     }
     if (shown && data && isPublishedText(data.updated_at)) {
-      addText(feed, "p", "Last updated " + data.updated_at).className = "telemetry-meta";
+      addText(feed, "p", "Last updated " + formatUtcTimestamp(data.updated_at)).className = "telemetry-meta";
     }
     feed.hidden = !shown;
     if (waiting) {

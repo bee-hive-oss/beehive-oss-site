@@ -332,6 +332,14 @@ a {
   margin: 1.25rem 0 1.75rem;
 }
 
+@media (min-width: 48rem) {
+  .hero-actions {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    justify-content: start;
+  }
+}
+
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -518,6 +526,10 @@ a {
   border: 1px solid var(--border);
   border-radius: 0.7rem;
   padding: 1rem 1.1rem;
+}
+
+#telemetry-coverage-stats .stat-card {
+  max-width: 22rem;
 }
 
 .stat-card .stat-value,
