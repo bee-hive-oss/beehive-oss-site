@@ -1,16 +1,16 @@
 {
   "schema": "beehive-oss-site.darkcomb-counts.v1",
   "source": "GitHub Actions Fuzz job log",
-  "source_url": "https://github.com/bee-hive-oss/darkcomb/actions/runs/47589799280",
-  "source_commit": "b22560dff4cedf5ccfb88ac7611872fa3983e184",
+  "source_url": "https://github.com/bee-hive-oss/darkcomb/actions/runs/51995434696",
+  "source_commit": "d729875f74aa39bc202a49d9c4c0dfb4fa78dc57",
   "target": "patch",
   "completed_chunks": 1,
   "pieces": 4,
-  "corpus": 38393,
-  "crash_and_hang_files": 1036,
+  "corpus": 2349,
+  "crash_and_hang_files": 2610,
   "disagreements": null,
   "paths": null,
-  "updated_at": "2026-12-06T03:32:48Z",
+  "updated_at": "2026-12-26T22:11:59Z",
   "cumulative_fuzz_hours": null,
   "nightly_shards": null,
   "coverage": {
@@ -18,5 +18,11 @@
     "darkcomb_corpus_pct": null
   },
   "diff_parity": null,
-  "history": null
+  "history": [
+    {
+      "date": "2026-12-26",
+      "corpus": 2349,
+      "crashes": 2610
+    }
+  ]
 }
