@@ -571,6 +571,7 @@
         showFuzzWaiting(!shown);
         showUpdated(counts);
         fuzzCounts = counts;
+        renderTelemetry(counts);
         if (repaintProjects) {
           repaintProjects();
         }
@@ -578,6 +579,7 @@
       .catch(function () {
         // A missing counts file keeps the stat cards hidden and shows the waiting card.
         showFuzzWaiting(true);
+        renderTelemetry(null);
       });
   }
 
@@ -734,12 +736,282 @@
     update();
   }
 
+  function isPublishedNumber(value) {
+    return typeof value === "number" && isFinite(value) && value >= 0;
+  }
+
+  function isPublishedText(value) {
+    return typeof value === "string" && value.replace(/^\s+|\s+$/g, "") !== "";
+  }
+
+  function formatNumber(value) {
+    var rounded = Math.round(value * 100) / 100;
+    return String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  function addStatTile(strip, value, label) {
+    var card = document.createElement("article");
+    card.className = "stat-card";
+    var number = addText(card, "strong", value);
+    number.className = "stat-value";
+    var caption = addText(card, "span", label);
+    caption.className = "stat-label";
+    strip.appendChild(card);
+  }
+
+  function renderNightly(counts) {
+    var block = document.getElementById("telemetry-nightly");
+    var strip = document.getElementById("telemetry-nightly-stats");
+    var meta = document.getElementById("telemetry-nightly-meta");
+    var historyBox = document.getElementById("telemetry-history");
+    if (!block || !strip || !meta || !historyBox) {
+      return;
+    }
+    strip.textContent = "";
+    meta.textContent = "";
+    historyBox.textContent = "";
+    var shown = false;
+    if (counts && isPublishedNumber(counts.cumulative_fuzz_hours)) {
+      addStatTile(strip, formatNumber(counts.cumulative_fuzz_hours), "Cumulative fuzz hours");
+      shown = true;
+    }
+    var shards = counts && counts.nightly_shards;
+    if (shards && typeof shards === "object") {
+      var shardFields = [
+        ["c_afl", "Nightly shards, C AFL"],
+        ["compare", "Nightly shards, C vs Rust compare"],
+        ["rust_cargo_fuzz", "Nightly shards, Rust cargo-fuzz"]
+      ];
+      var i;
+      for (i = 0; i < shardFields.length; i += 1) {
+        var shardValue = shards[shardFields[i][0]];
+        if (isPublishedCount(shardValue)) {
+          addStatTile(strip, formatNumber(shardValue), shardFields[i][1]);
+          shown = true;
+        }
+      }
+    }
+    var history = counts && counts.history;
+    var rows = [];
+    if (history && typeof history.length === "number") {
+      var h;
+      for (h = 0; h < history.length; h += 1) {
+        var row = history[h];
+        if (!row || !isPublishedText(row.date)) {
+          continue;
+        }
+        if (!isPublishedCount(row.corpus) && !isPublishedCount(row.crashes)) {
+          continue;
+        }
+        rows.push(row);
+      }
+    }
+    if (rows.length) {
+      var table = document.createElement("table");
+      table.className = "telemetry-table";
+      var caption = addText(table, "caption", "Corpus growth over time");
+      caption.className = "telemetry-caption";
+      var head = document.createElement("thead");
+      var headRow = document.createElement("tr");
+      var headers = ["Date", "Corpus files", "Crash and hang files"];
+      var c;
+      for (c = 0; c < headers.length; c += 1) {
+        var th = addText(headRow, "th", headers[c]);
+        th.setAttribute("scope", "col");
+      }
+      head.appendChild(headRow);
+      table.appendChild(head);
+      var body = document.createElement("tbody");
+      for (h = 0; h < rows.length; h += 1) {
+        var tr = document.createElement("tr");
+        var dateCell = addText(tr, "th", rows[h].date);
+        dateCell.setAttribute("scope", "row");
+        addText(tr, "td", isPublishedCount(rows[h].corpus) ? formatNumber(rows[h].corpus) : "");
+        addText(tr, "td", isPublishedCount(rows[h].crashes) ? formatNumber(rows[h].crashes) : "");
+        body.appendChild(tr);
+      }
+      table.appendChild(body);
+      historyBox.appendChild(table);
+      shown = true;
+    }
+    historyBox.hidden = !rows.length;
+    if (shown && counts && isPublishedText(counts.updated_at)) {
+      meta.appendChild(document.createTextNode("Last nightly run " + counts.updated_at));
+      if (isPublishedText(counts.source_url) && counts.source_url.indexOf("https://") === 0) {
+        meta.appendChild(document.createTextNode(" "));
+        var link = addText(meta, "a", "View the run");
+        link.href = counts.source_url;
+      }
+    }
+    meta.hidden = meta.childNodes.length === 0;
+    strip.hidden = strip.childNodes.length === 0;
+    block.hidden = !shown;
+  }
+
+  function renderCoverage(counts) {
+    var block = document.getElementById("telemetry-coverage");
+    var strip = document.getElementById("telemetry-coverage-stats");
+    if (!block || !strip) {
+      return;
+    }
+    strip.textContent = "";
+    var coverage = counts && counts.coverage;
+    if (coverage && typeof coverage === "object") {
+      if (isPublishedNumber(coverage.gnu_suite_pct)) {
+        addStatTile(strip, formatNumber(coverage.gnu_suite_pct) + "%", "Coverage from GNU's official test suite");
+      }
+      if (isPublishedNumber(coverage.darkcomb_corpus_pct)) {
+        addStatTile(strip, formatNumber(coverage.darkcomb_corpus_pct) + "%", "Coverage from the darkcomb corpus");
+      }
+    }
+    block.hidden = strip.childNodes.length === 0;
+  }
+
+  function renderParity(counts) {
+    var block = document.getElementById("telemetry-parity");
+    var strip = document.getElementById("telemetry-parity-stats");
+    if (!block || !strip) {
+      return;
+    }
+    strip.textContent = "";
+    var parity = counts && counts.diff_parity;
+    if (parity && typeof parity === "object") {
+      if (isPublishedCount(parity.checked)) {
+        addStatTile(strip, formatNumber(parity.checked), "Inputs cross-checked, C vs Rust");
+      }
+      if (isPublishedNumber(parity.agreement_pct)) {
+        addStatTile(strip, formatNumber(parity.agreement_pct) + "%", "C vs Rust agreement");
+      }
+      if (isPublishedCount(parity.port_bugs_fixed)) {
+        addStatTile(strip, formatNumber(parity.port_bugs_fixed), "Port differences caught and fixed");
+      }
+    }
+    block.hidden = strip.childNodes.length === 0;
+  }
+
+  function renderTelemetry(counts) {
+    renderNightly(counts);
+    renderCoverage(counts);
+    renderParity(counts);
+  }
+
+  function renderReceipts(data) {
+    var feed = document.getElementById("receipts-feed");
+    var waiting = document.getElementById("receipt-waiting");
+    if (!feed) {
+      return;
+    }
+    feed.textContent = "";
+    var totals = data && data.totals;
+    var totalsStrip = document.createElement("div");
+    totalsStrip.className = "stat-strip telemetry-stats";
+    if (totals && typeof totals === "object") {
+      var totalFields = [
+        ["judged", "Pull requests judged"],
+        ["passed", "Pull requests passed"],
+        ["rejected", "Pull requests rejected"]
+      ];
+      var i;
+      for (i = 0; i < totalFields.length; i += 1) {
+        var total = totals[totalFields[i][0]];
+        if (isPublishedCount(total)) {
+          addStatTile(totalsStrip, formatNumber(total), totalFields[i][1]);
+        }
+      }
+    }
+    var entries = data && data.entries;
+    var valid = [];
+    if (entries && typeof entries.length === "number") {
+      for (i = 0; i < entries.length; i += 1) {
+        var entry = entries[i];
+        if (!entry || typeof entry !== "object") {
+          continue;
+        }
+        if (!isPublishedText(entry.repo) && !isPublishedText(entry.commit)) {
+          continue;
+        }
+        valid.push(entry);
+      }
+    }
+    if (valid.length > 10) {
+      valid = valid.slice(0, 10);
+    }
+    var shown = totalsStrip.childNodes.length > 0 || valid.length > 0;
+    if (totalsStrip.childNodes.length) {
+      feed.appendChild(totalsStrip);
+    }
+    if (valid.length) {
+      var list = document.createElement("ul");
+      list.className = "receipts-list";
+      for (i = 0; i < valid.length; i += 1) {
+        var item = document.createElement("li");
+        item.className = "receipt-entry";
+        var fields = document.createElement("dl");
+        fields.className = "receipt-entry-fields";
+        var pairs = [
+          ["Repo", valid[i].repo],
+          ["Commit", valid[i].commit],
+          ["Check", valid[i].suite],
+          ["Result", valid[i].result],
+          ["Time", valid[i].timestamp]
+        ];
+        var p;
+        for (p = 0; p < pairs.length; p += 1) {
+          if (!isPublishedText(pairs[p][1])) {
+            continue;
+          }
+          var group = document.createElement("div");
+          addText(group, "dt", pairs[p][0]);
+          var dd = document.createElement("dd");
+          if (pairs[p][0] === "Commit" && isPublishedText(valid[i].commit_url) && valid[i].commit_url.indexOf("https://") === 0) {
+            var commitLink = addText(dd, "a", pairs[p][1]);
+            commitLink.href = valid[i].commit_url;
+          } else {
+            dd.textContent = pairs[p][1];
+          }
+          group.appendChild(dd);
+          fields.appendChild(group);
+        }
+        item.appendChild(fields);
+        list.appendChild(item);
+      }
+      feed.appendChild(list);
+    }
+    if (shown && data && isPublishedText(data.updated_at)) {
+      addText(feed, "p", "Last updated " + data.updated_at).className = "telemetry-meta";
+    }
+    feed.hidden = !shown;
+    if (waiting) {
+      waiting.hidden = shown;
+    }
+  }
+
+  function loadReceipts() {
+    if (!document.getElementById("receipts-feed")) {
+      return;
+    }
+    fetch("data/receipts.json")
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("receipts missing");
+        }
+        return response.json();
+      })
+      .then(function (data) {
+        renderReceipts(data);
+      })
+      .catch(function () {
+        renderReceipts(null);
+      });
+  }
+
   ready(function () {
     document.documentElement.classList.add("js-ready");
     initTheme();
     initCounts();
     loadFuzzCounts();
     loadCaught();
+    loadReceipts();
 
     var grid = document.getElementById("projects-grid");
     if (!grid) {

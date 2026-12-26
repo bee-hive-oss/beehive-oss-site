@@ -137,12 +137,39 @@
             <p class="waiting-copy">When darkcomb publishes a fuzz report, the numbers will show up here.</p>
           </div>
         </div>
+        <div class="proof-block telemetry-block" id="telemetry-nightly" hidden>
+          <h3 id="nightly-telemetry">Nightly fuzz telemetry</h3>
+          <p>
+            Counts from darkcomb's published nightly fuzz runs. A field
+            that has not been published is left off this page.
+          </p>
+          <p class="telemetry-meta" id="telemetry-nightly-meta" hidden></p>
+          <div class="stat-strip telemetry-stats" id="telemetry-nightly-stats"></div>
+          <div class="telemetry-history" id="telemetry-history" hidden></div>
+        </div>
+        <div class="proof-block telemetry-block" id="telemetry-coverage" hidden>
+          <h3 id="coverage-gap">Coverage gap</h3>
+          <p>
+            How much of the fuzz target GNU's official test suite reaches,
+            next to how much the darkcomb corpus reaches.
+          </p>
+          <div class="stat-strip telemetry-stats" id="telemetry-coverage-stats"></div>
+        </div>
+        <div class="proof-block telemetry-block" id="telemetry-parity" hidden>
+          <h3 id="diff-parity">C vs Rust parity</h3>
+          <p>
+            Corpus inputs cross-checked between the GNU C tool and its
+            Rust port, and the port differences that were caught and fixed.
+          </p>
+          <div class="stat-strip telemetry-stats" id="telemetry-parity-stats"></div>
+        </div>
         <div class="proof-block">
           <h3 id="receipt">Check a receipt</h3>
           <p>
             A receipt is proof you can open and check, not a screenshot
             or a claim on this page.
           </p>
+          <div class="receipts-feed" id="receipts-feed" hidden></div>
           <div class="waiting-card" id="receipt-waiting">
             <span class="hex-icon" aria-hidden="true"></span>
             <p class="waiting-title">First public receipt lands soon</p>

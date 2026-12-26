@@ -1,4 +1,9 @@
 {
   "schema": "beehive-oss-site.caught.v1",
-  "entries": []
+  "entries": [
+    {
+      "text": "cargo-fuzz found an integer overflow in the Rust patch port's normal-diff header parsing (parse_normal_hunk) on i64::MAX line numbers in 15 seconds. The fix is merged.",
+      "url": "https://github.com/bee-hive-oss/patch-rs/commit/38cda3714e009e7bede2afff448a616bfe53423d"
+    }
+  ]
 }

@@ -985,3 +985,88 @@ summary:focus-visible,
     transform: none;
   }
 }
+
+.telemetry-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  max-width: 52rem;
+  margin-top: 1rem;
+}
+
+.telemetry-stats:empty {
+  display: none;
+}
+
+.telemetry-meta {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.telemetry-history {
+  margin-top: 1rem;
+  max-width: 40rem;
+  overflow-x: auto;
+}
+
+.telemetry-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-caption {
+  text-align: left;
+  font-weight: 750;
+  margin-bottom: 0.5rem;
+}
+
+.telemetry-table th,
+.telemetry-table td {
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.receipts-feed {
+  margin-top: 1rem;
+}
+
+.receipts-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 46rem;
+}
+
+.receipt-entry {
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  padding: 0.9rem 1rem;
+}
+
+.receipt-entry-fields {
+  margin: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.receipt-entry-fields div {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 0.5rem;
+}
+
+.receipt-entry-fields dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.receipt-entry-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
