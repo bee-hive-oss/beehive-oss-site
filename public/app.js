@@ -301,6 +301,7 @@
       }
     }
     empty.hidden = shown !== 0;
+    return shown;
   }
 
   function applyDarkcombCard(projects, card) {
@@ -716,16 +717,23 @@
       var status = currentStatus();
       var query = currentQuery();
       var spotlightShown = spotlight ? paintSpotlight(spotlight, spotlightProject, status, query) : false;
+      var featuredShown = 0;
       if (featuredGrid && featuredEmpty) {
-        paint(featuredGrid, featuredEmpty, featuredRest, status, query);
-        if (spotlightShown) {
-          featuredEmpty.hidden = true;
-        }
+        featuredShown = paint(featuredGrid, featuredEmpty, featuredRest, status, query);
       }
-      paint(grid, empty, groups.ports, status, query);
+      var portsShown = paint(grid, empty, groups.ports, status, query);
+      var otherShown = 0;
       if (otherGrid && otherEmpty) {
-        paint(otherGrid, otherEmpty, groups.others, status, query);
+        otherShown = paint(otherGrid, otherEmpty, groups.others, status, query);
       }
+      var anyMatch = spotlightShown || featuredShown || portsShown || otherShown;
+      if (featuredEmpty) {
+        featuredEmpty.hidden = true;
+      }
+      if (otherEmpty) {
+        otherEmpty.hidden = true;
+      }
+      empty.hidden = !!anyMatch;
     }
 
     form.addEventListener("change", update);
