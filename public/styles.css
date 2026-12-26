@@ -13,6 +13,8 @@
   --shadow: 0 8px 22px rgba(28, 25, 22, 0.12);
   --green-bg: #e7f6ec;
   --green-fg: #0d5a30;
+  --fail-bg: #fde8e6;
+  --fail-fg: #8f1d1d;
   --amber-bg: #f5b82e;
   --amber-fg: #1c1916;
   --planned-bg: #efe8dc;
@@ -36,6 +38,8 @@
     --shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     --green-bg: #143d28;
     --green-fg: #b6ebc8;
+    --fail-bg: #4a1c1c;
+    --fail-fg: #ffc9c4;
     --amber-bg: #d99b00;
     --amber-fg: #1c1916;
     --planned-bg: #2a2622;
@@ -79,6 +83,8 @@
   --shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
   --green-bg: #143d28;
   --green-fg: #b6ebc8;
+  --fail-bg: #4a1c1c;
+  --fail-fg: #ffc9c4;
   --amber-bg: #d99b00;
   --amber-fg: #1c1916;
   --planned-bg: #2a2622;
@@ -1031,42 +1037,159 @@ summary:focus-visible,
   margin-top: 1rem;
 }
 
-.receipts-list {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
-  display: grid;
-  gap: 0.75rem;
-  max-width: 46rem;
+.receipts-disclosure {
+  margin-top: 1rem;
+  max-width: 100%;
 }
 
-.receipt-entry {
+.receipts-disclosure > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--gold-deep);
+  background: var(--gold);
+  color: #1c1916;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.receipts-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.receipts-disclosure > summary::marker {
+  content: "";
+}
+
+.receipts-disclosure > summary::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  margin-top: -0.15rem;
+}
+
+.receipts-disclosure[open] > summary::before {
+  transform: rotate(45deg);
+  margin-top: 0.1rem;
+}
+
+.receipts-summary-open {
+  display: none;
+}
+
+.receipts-disclosure[open] .receipts-summary-closed {
+  display: none;
+}
+
+.receipts-disclosure[open] .receipts-summary-open {
+  display: inline;
+}
+
+.receipts-ledger {
+  width: 100%;
+  margin-top: 0.85rem;
+}
+
+.receipts-group {
+  margin-top: 0.9rem;
+}
+
+.receipts-group-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.7rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.receipts-group-count {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.receipts-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.receipt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.65rem;
+  min-width: 0;
   background: var(--card);
   color: var(--fg);
   border: 1px solid var(--border);
   border-radius: 0.7rem;
-  padding: 0.9rem 1rem;
+  padding: 0.55rem 0.75rem;
 }
 
-.receipt-entry-fields {
-  margin: 0;
-  display: grid;
-  gap: 0.3rem;
+.receipt-commit,
+.receipt-check,
+.receipt-detail,
+.receipt-time {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.receipt-entry-fields div {
-  display: grid;
-  grid-template-columns: 6rem 1fr;
-  gap: 0.5rem;
+.receipt-check,
+.receipt-detail,
+.receipt-time {
+  flex: 1 0 100%;
 }
 
-.receipt-entry-fields dt {
+.receipt-time {
   color: var(--muted);
   font-size: 0.85rem;
-  font-weight: 700;
 }
 
-.receipt-entry-fields dd {
-  margin: 0;
-  overflow-wrap: anywhere;
+.receipt-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.12rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+}
+
+.receipt-badge-pass {
+  background: var(--green-bg);
+  color: var(--green-fg);
+}
+
+.receipt-badge-fail {
+  background: var(--fail-bg);
+  color: var(--fail-fg);
+}
+
+@media (min-width: 48rem) {
+  .receipt-row {
+    display: grid;
+    grid-template-columns: max-content max-content minmax(6rem, 0.9fr) minmax(8rem, 1.4fr) max-content;
+    align-items: center;
+    column-gap: 0.85rem;
+  }
+
+  .receipt-check,
+  .receipt-detail,
+  .receipt-time {
+    flex: initial;
+  }
 }

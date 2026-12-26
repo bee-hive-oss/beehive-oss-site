@@ -895,6 +895,76 @@
     renderParity(counts);
   }
 
+  function formatUtcTimestamp(value) {
+    if (!isPublishedText(value)) {
+      return "";
+    }
+    var parsed = Date.parse(value);
+    if (!isFinite(parsed)) {
+      return value;
+    }
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "UTC",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      timeZoneName: "short"
+    }).format(new Date(parsed));
+  }
+
+  function receiptResultParts(result) {
+    if (!isPublishedText(result)) {
+      return { badge: "", detail: "" };
+    }
+    if (result.indexOf("PASS") === 0) {
+      return { badge: "PASS", detail: result.slice(4).replace(/^\s+/, "") };
+    }
+    if (result.indexOf("FAIL") === 0) {
+      return { badge: "FAIL", detail: result.slice(4).replace(/^\s+/, "") };
+    }
+    return { badge: "", detail: result };
+  }
+
+  function receiptRow(entry) {
+    var item = document.createElement("li");
+    item.className = "receipt-row";
+    if (isPublishedText(entry.commit)) {
+      var commitCell = document.createElement("span");
+      commitCell.className = "receipt-commit";
+      if (isPublishedText(entry.commit_url) && entry.commit_url.indexOf("https://") === 0) {
+        var commitLink = addText(commitCell, "a", entry.commit);
+        commitLink.href = entry.commit_url;
+      } else {
+        commitCell.textContent = entry.commit;
+      }
+      item.appendChild(commitCell);
+    }
+    var parts = receiptResultParts(entry.result);
+    if (parts.badge) {
+      var badge = addText(item, "span", parts.badge);
+      badge.className = "receipt-badge receipt-badge-" + parts.badge.toLowerCase();
+    }
+    if (isPublishedText(entry.suite)) {
+      var check = addText(item, "span", entry.suite);
+      check.className = "receipt-check";
+    }
+    if (isPublishedText(parts.detail)) {
+      var detail = addText(item, "span", parts.detail);
+      detail.className = "receipt-detail";
+    }
+    if (isPublishedText(entry.timestamp)) {
+      var time = document.createElement("time");
+      time.className = "receipt-time";
+      time.setAttribute("datetime", entry.timestamp);
+      time.textContent = formatUtcTimestamp(entry.timestamp);
+      item.appendChild(time);
+    }
+    return item;
+  }
+
   function renderReceipts(data) {
     var feed = document.getElementById("receipts-feed");
     var waiting = document.getElementById("receipt-waiting");
@@ -941,41 +1011,49 @@
       feed.appendChild(totalsStrip);
     }
     if (valid.length) {
-      var list = document.createElement("ul");
-      list.className = "receipts-list";
-      for (i = 0; i < valid.length; i += 1) {
-        var item = document.createElement("li");
-        item.className = "receipt-entry";
-        var fields = document.createElement("dl");
-        fields.className = "receipt-entry-fields";
-        var pairs = [
-          ["Repo", valid[i].repo],
-          ["Commit", valid[i].commit],
-          ["Check", valid[i].suite],
-          ["Result", valid[i].result],
-          ["Time", valid[i].timestamp]
-        ];
-        var p;
-        for (p = 0; p < pairs.length; p += 1) {
-          if (!isPublishedText(pairs[p][1])) {
-            continue;
-          }
-          var group = document.createElement("div");
-          addText(group, "dt", pairs[p][0]);
-          var dd = document.createElement("dd");
-          if (pairs[p][0] === "Commit" && isPublishedText(valid[i].commit_url) && valid[i].commit_url.indexOf("https://") === 0) {
-            var commitLink = addText(dd, "a", pairs[p][1]);
-            commitLink.href = valid[i].commit_url;
-          } else {
-            dd.textContent = pairs[p][1];
-          }
-          group.appendChild(dd);
-          fields.appendChild(group);
+      var disclosure = document.createElement("details");
+      disclosure.className = "receipts-disclosure";
+      var summary = document.createElement("summary");
+      var closedLabel = valid.length === 1 ? "Show 1 recent receipt" : "Show " + valid.length + " recent receipts";
+      var closed = addText(summary, "span", closedLabel);
+      closed.className = "receipts-summary-closed";
+      var opened = addText(summary, "span", "Hide recent receipts");
+      opened.className = "receipts-summary-open";
+      disclosure.appendChild(summary);
+      var ledger = document.createElement("div");
+      ledger.className = "receipts-ledger";
+      var groups = [];
+      var groupAt = {};
+      var g;
+      for (g = 0; g < valid.length; g += 1) {
+        var repoName = isPublishedText(valid[g].repo) ? valid[g].repo : "";
+        if (!Object.prototype.hasOwnProperty.call(groupAt, repoName)) {
+          groupAt[repoName] = groups.length;
+          groups.push({ name: repoName, entries: [] });
         }
-        item.appendChild(fields);
-        list.appendChild(item);
+        groups[groupAt[repoName]].entries.push(valid[g]);
       }
-      feed.appendChild(list);
+      for (g = 0; g < groups.length; g += 1) {
+        var section = document.createElement("section");
+        section.className = "receipts-group";
+        var heading = document.createElement("h4");
+        heading.className = "receipts-group-title";
+        if (isPublishedText(groups[g].name)) {
+          addText(heading, "span", groups[g].name);
+        }
+        var countNode = addText(heading, "span", String(groups[g].entries.length));
+        countNode.className = "receipts-group-count";
+        section.appendChild(heading);
+        var list = document.createElement("ul");
+        var e;
+        for (e = 0; e < groups[g].entries.length; e += 1) {
+          list.appendChild(receiptRow(groups[g].entries[e]));
+        }
+        section.appendChild(list);
+        ledger.appendChild(section);
+      }
+      disclosure.appendChild(ledger);
+      feed.appendChild(disclosure);
     }
     if (shown && data && isPublishedText(data.updated_at)) {
       addText(feed, "p", "Last updated " + data.updated_at).className = "telemetry-meta";
