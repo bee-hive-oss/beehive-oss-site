@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 from html.parser import HTMLParser
+from datetime import date, datetime
 from pathlib import Path
 from typing import Iterable
 from urllib.parse import unquote, urlparse
@@ -633,6 +634,170 @@ def check_projects_json(findings: Findings) -> None:
         )
 
 
+
+FORGEJO_CONTRIBUTIONS_SCHEMA = "beehive-oss-site.forgejo-contributions.v1"
+FORGEJO_CONTRIBUTIONS_FORBIDDEN_KEYS = {
+    "username",
+    "user",
+    "login",
+    "repo",
+    "repository",
+    "email",
+    "token",
+    "url",
+    "host",
+    "hostname",
+}
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+UPDATED_AT_RE = re.compile(
+    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$"
+)
+
+
+def _is_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _parse_ymd(value: object) -> date | None:
+    if not isinstance(value, str) or DATE_RE.fullmatch(value) is None:
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def _walk_strings(value: object):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _walk_strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _walk_strings(item)
+
+
+def _forbidden_keys_in(obj: dict) -> list[str]:
+    return sorted(
+        k for k in obj if isinstance(k, str) and k in FORGEJO_CONTRIBUTIONS_FORBIDDEN_KEYS
+    )
+
+
+def check_forgejo_contributions_json(findings: Findings) -> None:
+    path = SITE / "data" / "forgejo-contributions.json"
+    label = "data/forgejo-contributions.json"
+    if not path.is_file():
+        findings.fail(f"missing {label}")
+        return
+    try:
+        text = path.read_bytes().decode("utf-8")
+    except UnicodeDecodeError:
+        findings.fail(f"{label}: is not valid UTF-8")
+        return
+    except OSError as exc:
+        findings.fail(f"{label}: could not be read: {exc}")
+        return
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        findings.fail(f"{label}: invalid JSON: {exc}")
+        return
+    if not isinstance(data, dict):
+        findings.fail(f"{label}: top-level value must be a JSON object")
+        return
+
+    bad_keys = _forbidden_keys_in(data)
+    if bad_keys:
+        findings.fail(f"{label}: forbidden keys: " + ", ".join(bad_keys))
+
+    if data.get("schema") != FORGEJO_CONTRIBUTIONS_SCHEMA:
+        findings.fail(f"{label}: schema must be {FORGEJO_CONTRIBUTIONS_SCHEMA}")
+
+    for key in ("source", "window"):
+        value = data.get(key)
+        if not isinstance(value, str) or not value.strip():
+            findings.fail(f"{label}: {key} must be a non-empty string")
+
+    days = data.get("days")
+    if not isinstance(days, list):
+        findings.fail(f"{label}: days must be a list")
+        days = None
+
+    day_sum = 0
+    previous: date | None = None
+    if days is not None:
+        for index, item in enumerate(days):
+            prefix = f"{label}: days[{index}]"
+            if not isinstance(item, dict):
+                findings.fail(f"{prefix} must be an object")
+                continue
+            bad_day_keys = _forbidden_keys_in(item)
+            if bad_day_keys:
+                findings.fail(f"{prefix} forbidden keys: " + ", ".join(bad_day_keys))
+            parsed = _parse_ymd(item.get("date"))
+            if parsed is None:
+                findings.fail(f"{prefix}.date must be a valid YYYY-MM-DD date string")
+            else:
+                if previous is not None and parsed <= previous:
+                    findings.fail(
+                        f"{prefix}.date must be strictly after the previous day"
+                    )
+                previous = parsed
+            contributions = item.get("contributions")
+            if not _is_int(contributions) or contributions <= 0:
+                findings.fail(f"{prefix}.contributions must be a positive integer")
+            else:
+                day_sum += contributions
+
+    total = data.get("total_contributions")
+    if not _is_int(total) or total < 0:
+        findings.fail(f"{label}: total_contributions must be a non-negative integer")
+    elif days is not None and total != day_sum:
+        findings.fail(
+            f"{label}: total_contributions must equal the sum of day contributions"
+        )
+
+    active = data.get("active_days")
+    if not _is_int(active) or active < 0:
+        findings.fail(f"{label}: active_days must be a non-negative integer")
+    elif days is not None and active != len(days):
+        findings.fail(f"{label}: active_days must equal the number of day entries")
+
+    start = _parse_ymd(data.get("range_start"))
+    end = _parse_ymd(data.get("range_end"))
+    if start is None:
+        findings.fail(f"{label}: range_start must be a valid YYYY-MM-DD date string")
+    if end is None:
+        findings.fail(f"{label}: range_end must be a valid YYYY-MM-DD date string")
+    if start is not None and end is not None and start > end:
+        findings.fail(f"{label}: range_start must be on or before range_end")
+
+    updated = data.get("updated_at")
+    stamp_ok = (
+        isinstance(updated, str)
+        and bool(updated.strip())
+        and updated.endswith("Z")
+        and UPDATED_AT_RE.fullmatch(updated) is not None
+    )
+    if stamp_ok:
+        try:
+            datetime.fromisoformat(updated[:-1] + "+00:00")
+        except ValueError:
+            stamp_ok = False
+    if not stamp_ok:
+        findings.fail(
+            f"{label}: updated_at must be a non-empty ISO-8601 UTC timestamp ending in Z"
+        )
+
+    for value in _walk_strings(data):
+        if "@" in value or "http://" in value or "https://" in value:
+            findings.fail(
+                f"{label}: string values must not contain @, http://, or https://"
+            )
+            break
+
+
 def check_required_files(findings: Findings) -> None:
     required = [
         "LICENSE",
@@ -644,6 +809,7 @@ def check_required_files(findings: Findings) -> None:
         "public/styles.css",
         "public/app.js",
         "public/data/projects.json",
+        "public/data/forgejo-contributions.json",
         "check.sh",
         "tests/check_site.py",
     ]
@@ -671,6 +837,7 @@ def main() -> int:
     check_css(findings)
     check_js(findings)
     check_projects_json(findings)
+    check_forgejo_contributions_json(findings)
     if findings.errors:
         print("SITE CHECK FAILED")
         for item in findings.errors:
