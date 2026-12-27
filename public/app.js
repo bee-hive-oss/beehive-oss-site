@@ -129,6 +129,9 @@
   function renderCard(project) {
     var card = document.createElement("article");
     card.className = "project-card";
+    if (project.id) {
+      card.setAttribute("data-project-id", project.id);
+    }
     var title = addText(card, "h3", project.name || "");
     title.className = "repo-title";
     var pill = addText(card, "p", statusText(project.status));
@@ -301,6 +304,10 @@
       }
     }
     empty.hidden = shown !== 0;
+    // paint() clears the grid, so the panel is attached again after each draw.
+    if (grid && grid.id === "featured-grid") {
+      attachForgejoPanel(grid);
+    }
     return shown;
   }
 
@@ -1103,6 +1110,207 @@
       });
   }
 
+  var FORGEJO_CONTRIB_LABEL = "Forgejo contributions in the last 12 months";
+  var forgejoContributions = null;
+
+  function isNonNegativeInteger(value) {
+    return typeof value === "number" && isFinite(value) && value >= 0 && Math.floor(value) === value;
+  }
+
+  function isIsoDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return false;
+    }
+    var parts = value.split("-");
+    var year = Number(parts[0]);
+    var month = Number(parts[1]);
+    var day = Number(parts[2]);
+    var date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  }
+
+  function contributionsAreValid(data) {
+    var i;
+    var previous = "";
+    var sum = 0;
+    var day;
+    if (!data || typeof data !== "object") {
+      return false;
+    }
+    if (data.schema !== "beehive-oss-site.forgejo-contributions.v1") {
+      return false;
+    }
+    if (!isNonNegativeInteger(data.total_contributions)) {
+      return false;
+    }
+    if (!isIsoDate(data.range_start) || !isIsoDate(data.range_end) || data.range_start > data.range_end) {
+      return false;
+    }
+    if (typeof data.updated_at !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(data.updated_at)) {
+      return false;
+    }
+    if (!Array.isArray(data.days)) {
+      return false;
+    }
+    for (i = 0; i < data.days.length; i += 1) {
+      day = data.days[i];
+      if (!day || typeof day !== "object") {
+        return false;
+      }
+      if (!isIsoDate(day.date) || day.date <= previous) {
+        return false;
+      }
+      if (day.date < data.range_start || day.date > data.range_end) {
+        return false;
+      }
+      if (!isNonNegativeInteger(day.contributions) || day.contributions < 1) {
+        return false;
+      }
+      previous = day.date;
+      sum += day.contributions;
+    }
+    if (sum !== data.total_contributions) {
+      return false;
+    }
+    if (data.active_days !== undefined && data.active_days !== data.days.length) {
+      return false;
+    }
+    return true;
+  }
+
+  function utcIso(date) {
+    var month = date.getUTCMonth() + 1;
+    var day = date.getUTCDate();
+    return date.getUTCFullYear() + "-" + (month < 10 ? "0" : "") + month + "-" + (day < 10 ? "0" : "") + day;
+  }
+
+  function heatColor(count, max) {
+    var mix;
+    if (!count || !max) {
+      return "color-mix(in srgb, var(--gold) 10%, var(--border))";
+    }
+    mix = Math.round(28 + (count / max) * 72);
+    if (mix > 100) {
+      mix = 100;
+    }
+    return "color-mix(in srgb, var(--gold) " + String(mix) + "%, var(--border))";
+  }
+
+  function buildHeatmap(data, formatted) {
+    var start = new Date(data.range_start + "T00:00:00Z");
+    var end = new Date(data.range_end + "T00:00:00Z");
+    var span = Math.round((end.getTime() - start.getTime()) / 86400000);
+    var weeks = Math.ceil((start.getUTCDay() + span + 1) / 7);
+    var counts = {};
+    var max = 0;
+    var i;
+    var cursor;
+    var w;
+    var d;
+    var iso;
+    var count;
+    var cell;
+    var heatmap;
+    if (weeks < 1 || weeks > 62) {
+      return null;
+    }
+    for (i = 0; i < data.days.length; i += 1) {
+      counts[data.days[i].date] = data.days[i].contributions;
+      if (data.days[i].contributions > max) {
+        max = data.days[i].contributions;
+      }
+    }
+    heatmap = document.createElement("div");
+    heatmap.className = "contrib-heatmap";
+    heatmap.setAttribute("role", "img");
+    heatmap.setAttribute("aria-label", FORGEJO_CONTRIB_LABEL + ": " + formatted);
+    heatmap.style.aspectRatio = String(weeks) + " / 7";
+    cursor = new Date(start.getTime());
+    cursor.setUTCDate(cursor.getUTCDate() - cursor.getUTCDay());
+    for (w = 0; w < weeks; w += 1) {
+      for (d = 0; d < 7; d += 1) {
+        iso = utcIso(cursor);
+        count = Object.prototype.hasOwnProperty.call(counts, iso) ? counts[iso] : 0;
+        cell = document.createElement("span");
+        cell.className = "contrib-day";
+        cell.style.background = heatColor(iso >= data.range_start && iso <= data.range_end ? count : 0, max);
+        if (iso >= data.range_start && iso <= data.range_end) {
+          cell.setAttribute("title", iso + ": " + String(count));
+        }
+        heatmap.appendChild(cell);
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+      }
+    }
+    return heatmap;
+  }
+
+  function buildForgejoPanel(data) {
+    var formatted = formatNumber(data.total_contributions);
+    var panel = document.createElement("div");
+    var tile = document.createElement("div");
+    var number = addText(tile, "strong", formatted);
+    var label = addText(tile, "span", FORGEJO_CONTRIB_LABEL);
+    var heatmap = buildHeatmap(data, formatted);
+    var updated = document.createElement("p");
+    panel.className = "contrib-panel";
+    panel.setAttribute("data-forgejo-contributions", "true");
+    tile.className = "spotlight-stat";
+    number.className = "spotlight-value";
+    label.className = "spotlight-label";
+    panel.appendChild(tile);
+    if (isNonNegativeInteger(data.active_days)) {
+      addText(tile, "span", formatNumber(data.active_days) + " active days").className = "contrib-active";
+    }
+    if (!heatmap) {
+      return null;
+    }
+    panel.appendChild(heatmap);
+    updated.className = "contrib-updated";
+    updated.textContent = "Last updated " + formatUtcTimestamp(data.updated_at);
+    panel.appendChild(updated);
+    return panel;
+  }
+
+  function attachForgejoPanel(grid) {
+    var card;
+    var panel;
+    if (!contributionsAreValid(forgejoContributions)) {
+      return;
+    }
+    card = grid.querySelector('[data-project-id="proof-ci"]');
+    if (!card || card.querySelector("[data-forgejo-contributions]")) {
+      return;
+    }
+    panel = buildForgejoPanel(forgejoContributions);
+    if (panel) {
+      card.appendChild(panel);
+    }
+  }
+
+  function loadForgejoContributions() {
+    fetch("data/forgejo-contributions.json")
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("contributions missing");
+        }
+        return response.json();
+      })
+      .then(function (data) {
+        var grid;
+        if (!contributionsAreValid(data)) {
+          return;
+        }
+        forgejoContributions = data;
+        grid = document.getElementById("featured-grid");
+        if (grid) {
+          attachForgejoPanel(grid);
+        }
+      })
+      .catch(function () {
+        // Missing or invalid data leaves the CI/CD card unchanged.
+      });
+  }
+
   ready(function () {
     document.documentElement.classList.add("js-ready");
     initTheme();
@@ -1110,6 +1318,7 @@
     loadFuzzCounts();
     loadCaught();
     loadReceipts();
+    loadForgejoContributions();
 
     var grid = document.getElementById("projects-grid");
     if (!grid) {
