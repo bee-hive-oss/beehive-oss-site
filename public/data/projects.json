@@ -60,7 +60,8 @@
       "description": "A planned Rust port of GNU bc.",
       "upstream": "GNU bc 1.08.2",
       "status": "planned",
-      "notes": "Official suite: 19 tests."
+      "notes": "Official suite: 19 tests.",
+      "url": "https://github.com/bee-hive-oss/bc-rs"
     },
     {
       "id": "gzip-rs",
@@ -86,7 +87,8 @@
       "description": "A planned Rust port of GNU tar.",
       "upstream": "GNU tar 1.35",
       "status": "planned",
-      "notes": "Official suite: 244 tests."
+      "notes": "Official suite: 244 tests.",
+      "url": "https://github.com/bee-hive-oss/tar-rs"
     },
     {
       "id": "make-rs",
