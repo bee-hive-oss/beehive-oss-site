@@ -1,3 +1,79 @@
+# beehive-oss-site repo index: the one per-repo settings file, read from main.
+
+# [modules]: the map a bot reads first, one line per path.
+# Each key is a path or glob, and each value says what lives there and its entrypoint.
+[modules]
+"public/index.html" = "Home page structure, copy, landmarks, metadata and asset links. Header nav (.site-nav) links to #featured, #proof, #why-rust and #projects; sections #about, #featured, #proof, #why-rust, #projects and #other-projects; #theme-toggle button; #project-filters form with status radios and #project-search; empty containers #featured-spotlight, #featured-grid, #caught-list, #receipts-feed, #projects-grid and #other-projects-grid filled by public/app.js; hero stat values with data-count; loads styles.css and app.js."
+"public/styles.css" = "Layout, color, typography and theme rules. Theme tokens in :root, prefers-color-scheme dark, :root[data-theme=\"light\"] and :root[data-theme=\"dark\"]. Styles the classes in public/index.html and the classes public/app.js creates for cards, spotlights, receipts, telemetry and the contributions heatmap."
+"public/app.js" = "Client behavior in one strict IIFE, started from ready(). initTheme (#theme-toggle, data-theme on the root element, localStorage); initCounts (data-count); loadFuzzCounts reads data/darkcomb-counts.json into #fuzz-stats, #hero-fuzz-corpus, #hero-updated and renderTelemetry (#telemetry-nightly, #telemetry-coverage, #telemetry-parity); loadCaught reads data/caught.json into #caught-list; loadReceipts reads data/receipts.json into #receipts-feed and #receipt-waiting; loadForgejoContributions reads data/forgejo-contributions.json and attachForgejoPanel adds it to the proof-ci card; fetch of data/projects.json plus loadDarkcombCard (data/darkcomb-card.json) renders #featured-spotlight, #featured-grid, #projects-grid and #other-projects-grid through bindFilters (#project-filters, #project-search)."
+"public/data/projects.json" = "Project records for the grids: a projects array of objects with id, name, description, status (complete, in-progress, planned) and optional notes, url, upstream and category (gnu-port, other). Records with category other go to #other-projects-grid."
+"public/data/darkcomb-card.json" = "Overrides id, description, url and notes of the darkcomb record, applied by applyDarkcombCard in public/app.js."
+"public/data/darkcomb-counts.json" = "Published darkcomb fuzz counts (corpus, crash_and_hang_files, disagreements, updated_at, nightly_shards, coverage, diff_parity, history) shown in the hero stats, #fuzz-stats and the telemetry blocks. A null value hides its stat card."
+"public/data/caught.json" = "Caught it entries (schema beehive-oss-site.caught.v1, entries with text and url) rendered into #caught-list."
+"public/data/receipts.json" = "Public receipts (schema beehive-oss-site.receipts.v1, totals and entries) rendered into #receipts-feed."
+"public/data/forgejo-contributions.json" = "Aggregate Forgejo contribution snapshot (schema beehive-oss-site.forgejo-contributions.v1) shown as the heatmap panel on the proof-ci card. Written by scripts/refresh_forgejo_contributions.py."
+"public/favicon.svg" = "Site icon, linked from public/index.html."
+"public/og-image.png" = "1200x630 social preview image named by the og:image and twitter:image tags in public/index.html."
+"public/.nojekyll" = "Empty marker file required by tests/check_site.py."
+"scripts/refresh_forgejo_contributions.py" = "Refreshes public/data/forgejo-contributions.json from the Forgejo contribution heatmap using environment variables. Never prints credentials, and leaves the file unchanged on failure."
+"tests/check_site.py" = "Site checker run by ./check.sh: required files, HTML landmarks and local links, CSS and JavaScript syntax, projects and contributions schemas, typographic dashes, private terms and secrets across text files. Protected: change only when a ticket names it."
+"check.sh" = "The [tests] command the shared CI runs: python3 tests/check_site.py. Protected."
+"Containerfile" = "Check image: Debian with python3 and nodejs, running as user bee. Protected."
+"repo-index.toml" = "This file: module map, coupled rules and shared CI settings."
+"README.md" = "Project overview, local preview, Cloudflare Pages and checks."
+"AGENTS.md" = "Agent rules for this repo. Protected."
+"LICENSE" = "GPL-3.0-or-later license text. Protected."
+".forgejo/" = "Ticket form (issue_template/ticket.yaml), issue template config and the PR template. Protected."
+"TICKET-EXAMPLE.md" = "How to write a 5-section ticket, with a beehive-oss-site sample and the Wave 0, Wave 1, Wave 2 pattern."
+
+# [[coupled]]: files that must change together, plus the one-line rule that ties them.
+# Ticket writers copy the companion files into Allowed files and the rule into Coupled invariants.
+# When the shared CI catches a cross-file miss, add one [[coupled]] entry here so it is caught at the ticket.
+
+[[coupled]]
+files = ["public/index.html", "public/app.js"]
+rule = "public/app.js finds elements by the ids in public/index.html (theme-toggle, project-filters, project-search, projects-grid, other-projects-grid, featured-grid, featured-spotlight, caught-list, receipts-feed, receipt-waiting, fuzz-waiting, fuzz-corpus, fuzz-crash-hang, fuzz-disagreements, hero-fuzz-corpus, hero-updated, telemetry-nightly, telemetry-nightly-stats, telemetry-nightly-meta, telemetry-history, telemetry-coverage, telemetry-coverage-stats, coverage-gap-copy, telemetry-parity, telemetry-parity-stats) and reads data-count and data-count-format, so renaming or removing one of these updates both files, and tests/check_site.py still finds the local app.js script."
+
+[[coupled]]
+files = ["public/index.html", "public/styles.css"]
+rule = "Every class used in public/index.html has its rules in public/styles.css, every in-page href=\"#...\" points at an id in public/index.html, and public/index.html keeps linking the local styles.css that tests/check_site.py requires."
+
+[[coupled]]
+files = ["public/app.js", "public/styles.css"]
+rule = "Classes that public/app.js creates (project-card, spotlight-*, status-pill and status-complete, status-in-progress, status-planned, receipt-*, receipts-*, contrib-*, telemetry-table, telemetry-caption, stat-card, waiting-*, meta-chip) are styled in public/styles.css, and the data-theme values light and dark that initTheme sets on the root element match :root[data-theme] in public/styles.css."
+
+[[coupled]]
+files = ["public/app.js", "public/data/projects.json", "tests/check_site.py"]
+rule = "public/data/projects.json keeps the schema tests/check_site.py checks (projects array, required id, name, description and status, status in complete, in-progress or planned, category gnu-port or other, the required GNU port ids), and public/app.js keeps reading those same fields, sending category other records to #other-projects-grid and mapping status to statusClass."
+
+[[coupled]]
+files = ["public/app.js", "public/data/darkcomb-card.json"]
+rule = "applyDarkcombCard in public/app.js applies id, description, url and notes from public/data/darkcomb-card.json to the darkcomb project only when id is darkcomb, so a field change updates both files."
+
+[[coupled]]
+files = ["public/app.js", "public/data/darkcomb-counts.json", "public/index.html"]
+rule = "loadFuzzCounts and renderTelemetry in public/app.js read corpus, crash_and_hang_files, disagreements, updated_at, nightly_shards, coverage, diff_parity and history from public/data/darkcomb-counts.json and write them into the stat and telemetry ids in public/index.html, and a null value keeps hiding its stat card, so a field or id change updates every file involved."
+
+[[coupled]]
+files = ["public/app.js", "public/data/caught.json"]
+rule = "renderCaught in public/app.js reads the entries array (text and url) of public/data/caught.json, so a change to that shape updates both files."
+
+[[coupled]]
+files = ["public/app.js", "public/data/receipts.json"]
+rule = "renderReceipts in public/app.js reads totals and entries from public/data/receipts.json and shows #receipt-waiting when there is nothing to show, so a change to that shape updates both files."
+
+[[coupled]]
+files = ["public/data/forgejo-contributions.json", "scripts/refresh_forgejo_contributions.py", "public/app.js", "tests/check_site.py"]
+rule = "scripts/refresh_forgejo_contributions.py writes public/data/forgejo-contributions.json with schema beehive-oss-site.forgejo-contributions.v1, and both contributionsAreValid in public/app.js and check_forgejo_contributions_json in tests/check_site.py validate that schema and its fields, so a schema or field change updates all four files and keeps the forbidden keys out."
+
+[[coupled]]
+files = ["public/index.html", "public/og-image.png", "public/favicon.svg"]
+rule = "The og:image and twitter:image tags in public/index.html point at public/og-image.png with its real width and height, and the icon link points at public/favicon.svg, so replacing or renaming either asset updates public/index.html."
+
+[[coupled]]
+files = ["check.sh", "tests/check_site.py"]
+rule = "check.sh runs python3 tests/check_site.py and is the [tests] command, so moving or renaming the checker updates check.sh, and neither file changes unless a ticket names it."
+
 [publish]
 github = "bee-hive-oss/beehive-oss-site"
 github_tests = false
