@@ -16,6 +16,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 
@@ -129,23 +130,36 @@ def parse_buckets(payload: object) -> list[tuple[int, int]]:
     return rows
 
 
-def utc_day(timestamp: int) -> date:
+DEFAULT_TZ = "America/Chicago"
+
+
+def bucket_zone() -> ZoneInfo:
+    name = env_value("FORGEJO_HEATMAP_TZ") or DEFAULT_TZ
     try:
-        return datetime.fromtimestamp(timestamp, timezone.utc).date()
+        return ZoneInfo(name)
+    except Exception:
+        fail("FORGEJO_HEATMAP_TZ is not a valid IANA time zone")
+
+
+def local_day(timestamp: int, tz: ZoneInfo) -> date:
+    try:
+        return datetime.fromtimestamp(timestamp, tz).date()
     except (OverflowError, OSError, ValueError):
         fail("heatmap timestamp is out of range")
 
 
-def aggregate(rows: list[tuple[int, int]], now: datetime) -> dict:
+def aggregate(rows: list[tuple[int, int]], now: datetime, tz: ZoneInfo | None = None) -> dict:
+    zone = tz or bucket_zone()
     by_day: dict[date, int] = {}
     for timestamp, contributions in rows:
-        day = utc_day(timestamp)
+        day = local_day(timestamp, zone)
         by_day[day] = by_day.get(day, 0) + contributions
-    moment = now.astimezone(timezone.utc)
-    range_end = moment.date()
+    moment_utc = now.astimezone(timezone.utc)
+    moment_local = moment_utc.astimezone(zone)
+    range_end = moment_local.date()
     range_start = datetime.fromtimestamp(
-        int(moment.timestamp()) - HEATMAP_WINDOW_SECONDS,
-        timezone.utc,
+        int(moment_utc.timestamp()) - HEATMAP_WINDOW_SECONDS,
+        zone,
     ).date()
     for day in by_day:
         if day < range_start:
@@ -169,7 +183,7 @@ def aggregate(rows: list[tuple[int, int]], now: datetime) -> dict:
         "range_start": range_start.isoformat(),
         "range_end": range_end.isoformat(),
         "days": days,
-        "updated_at": moment.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "updated_at": moment_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
 
