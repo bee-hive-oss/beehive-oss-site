@@ -36,6 +36,44 @@ https://bee-hive-oss.github.io as the intended public URL.
 
 A `public/.nojekyll` file is present because the site proof script requires it.
 
+## Articles
+
+Articles live in `content/articles/` as one Markdown file per article.
+The file name is the slug: lowercase letters, digits, and single hyphens,
+for example `content/articles/check-the-receipt.md`.
+
+Each file starts with front matter. `title`, `date` (`YYYY-MM-DD`), and
+`summary` are required. `summary` is one line. `cover` is optional and is
+a file name beside the Markdown file, not a path. `cover_alt` is the
+optional description of that cover.
+
+```text
+---
+title: Check the receipt
+date: 2026-12-28
+summary: One line summary.
+cover: check-the-receipt-cover.png
+cover_alt: Short description of the cover
+---
+```
+
+From the repository root, rebuild the pages and the feed:
+
+```sh
+python3 scripts/build_articles.py
+```
+
+Commit the Markdown source, the cover image, `public/articles/`, and
+`public/rss.xml`. The site publishes those generated files as they are.
+There is no articles build step on Cloudflare Pages.
+
+```sh
+python3 scripts/build_articles.py --check
+```
+
+`--check` proves the committed pages and feed match the current sources.
+It does not modify files. It exits with status 1 when they differ.
+
 ## Checks
 
 The single proof entry point is `./check.sh`. It runs
