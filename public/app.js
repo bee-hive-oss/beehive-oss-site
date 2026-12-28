@@ -1244,6 +1244,58 @@
     return heatmap;
   }
 
+  function topContributionDays(days) {
+    return days.slice().sort(function (a, b) {
+      if (b.contributions !== a.contributions) {
+        return b.contributions - a.contributions;
+      }
+      if (a.date < b.date) {
+        return 1;
+      }
+      if (a.date > b.date) {
+        return -1;
+      }
+      return 0;
+    }).slice(0, 3);
+  }
+
+  function formatUtcDay(iso) {
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "UTC",
+      month: "short",
+      day: "numeric",
+      year: "numeric"
+    }).format(new Date(iso + "T00:00:00Z"));
+  }
+
+  function buildBestDays(days) {
+    var top = topContributionDays(days);
+    var block;
+    var list;
+    var i;
+    var item;
+    var time;
+    var count;
+    if (!top.length) {
+      return null;
+    }
+    block = document.createElement("div");
+    block.className = "contrib-best";
+    addText(block, "p", "Best days").className = "contrib-best-label";
+    list = document.createElement("ol");
+    list.className = "contrib-best-list";
+    for (i = 0; i < top.length; i += 1) {
+      item = document.createElement("li");
+      time = addText(item, "time", formatUtcDay(top[i].date));
+      time.setAttribute("datetime", top[i].date);
+      count = addText(item, "span", formatNumber(top[i].contributions) + (top[i].contributions === 1 ? " contribution" : " contributions"));
+      count.className = "contrib-best-count";
+      list.appendChild(item);
+    }
+    block.appendChild(list);
+    return block;
+  }
+
   function buildForgejoPanel(data) {
     var formatted = formatNumber(data.total_contributions);
     var panel = document.createElement("div");
@@ -1265,6 +1317,10 @@
       return null;
     }
     panel.appendChild(heatmap);
+    var bestDays = buildBestDays(data.days);
+    if (bestDays) {
+      panel.appendChild(bestDays);
+    }
     updated.className = "contrib-updated";
     updated.textContent = "Last updated " + formatUtcTimestamp(data.updated_at);
     panel.appendChild(updated);
