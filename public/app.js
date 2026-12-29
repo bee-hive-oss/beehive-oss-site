@@ -569,12 +569,10 @@
       .then(function (counts) {
         if (!counts) {
           showFuzzWaiting(true);
+          renderTelemetry(null);
           return;
         }
-        var shown = false;
-        shown = setPublishedCount("fuzz-corpus", counts.corpus) || shown;
-        shown = setPublishedCount("fuzz-crash-hang", counts.crash_and_hang_files) || shown;
-        shown = setPublishedCount("fuzz-disagreements", counts.disagreements) || shown;
+        var shown = isPublishedCount(counts.corpus) || isPublishedCount(counts.crash_and_hang_files) || isPublishedCount(counts.disagreements);
         setPublishedCount("hero-fuzz-corpus", counts.corpus);
         showFuzzWaiting(!shown);
         showUpdated(counts);
@@ -777,13 +775,11 @@
   function renderNightly(counts) {
     var block = document.getElementById("telemetry-nightly");
     var strip = document.getElementById("telemetry-nightly-stats");
-    var meta = document.getElementById("telemetry-nightly-meta");
     var historyBox = document.getElementById("telemetry-history");
-    if (!block || !strip || !meta || !historyBox) {
+    if (!block || !strip || !historyBox) {
       return;
     }
     strip.textContent = "";
-    meta.textContent = "";
     historyBox.textContent = "";
     var shown = false;
     if (counts && isPublishedNumber(counts.cumulative_fuzz_hours)) {
@@ -850,8 +846,60 @@
       shown = true;
     }
     historyBox.hidden = !rows.length;
-    if (shown && counts && isPublishedText(counts.updated_at)) {
-      meta.appendChild(document.createTextNode("Last nightly run " + formatUtcTimestamp(counts.updated_at)));
+    strip.hidden = strip.childNodes.length === 0;
+    block.hidden = !shown;
+  }
+
+  var proofCounts = null;
+  var proofReceipts = null;
+
+  function renderProofSummary() {
+    var grid = document.getElementById("proof-summary");
+    if (!grid) {
+      return;
+    }
+    grid.textContent = "";
+    var counts = proofCounts && typeof proofCounts === "object" ? proofCounts : {};
+    var coverage = counts.coverage && typeof counts.coverage === "object" ? counts.coverage : {};
+    var parity = counts.diff_parity && typeof counts.diff_parity === "object" ? counts.diff_parity : {};
+    var totals = proofReceipts && proofReceipts.totals && typeof proofReceipts.totals === "object" ? proofReceipts.totals : {};
+    var fields = [
+      ["Fuzz corpus files", counts.corpus, false],
+      ["Crash and hang files", counts.crash_and_hang_files, false],
+      ["C vs Rust disagreements", counts.disagreements, false],
+      ["Coverage from GNU's official test suite", coverage.gnu_suite_pct, true],
+      ["Coverage from the darkcomb corpus", coverage.darkcomb_corpus_pct, true],
+      ["Inputs cross-checked, C vs Rust", parity.checked, false],
+      ["C vs Rust agreement", parity.agreement_pct, true],
+      ["Port differences caught and fixed", parity.port_bugs_fixed, false],
+      ["Pull requests judged", totals.judged, false],
+      ["Pull requests passed", totals.passed, false],
+      ["Pull requests rejected", totals.rejected, false]
+    ];
+    var i;
+    for (i = 0; i < fields.length; i += 1) {
+      var value = fields[i][1];
+      var percent = fields[i][2];
+      if (percent ? !isPublishedNumber(value) : !isPublishedCount(value)) {
+        continue;
+      }
+      var tile = document.createElement("article");
+      tile.className = "proof-summary-tile";
+      addText(tile, "span", fields[i][0]).className = "proof-summary-label";
+      addText(tile, "strong", formatNumber(value) + (percent ? "%" : "")).className = "proof-summary-value";
+      grid.appendChild(tile);
+    }
+    grid.hidden = grid.childNodes.length === 0;
+  }
+
+  function renderProofMeta(counts) {
+    var meta = document.getElementById("proof-summary-meta");
+    if (!meta) {
+      return;
+    }
+    meta.textContent = "";
+    if (counts && isPublishedText(counts.updated_at)) {
+      meta.appendChild(document.createTextNode("Fuzz data updated " + formatUtcTimestamp(counts.updated_at)));
       if (isPublishedText(counts.source_url) && counts.source_url.indexOf("https://") === 0) {
         meta.appendChild(document.createTextNode(" "));
         var link = addText(meta, "a", "View the run");
@@ -859,67 +907,13 @@
       }
     }
     meta.hidden = meta.childNodes.length === 0;
-    strip.hidden = strip.childNodes.length === 0;
-    block.hidden = !shown;
-  }
-
-  function renderCoverage(counts) {
-    var block = document.getElementById("telemetry-coverage");
-    var strip = document.getElementById("telemetry-coverage-stats");
-    if (!block || !strip) {
-      return;
-    }
-    strip.textContent = "";
-    var coverage = counts && counts.coverage;
-    var gnuPublished = false;
-    var corpusPublished = false;
-    if (coverage && typeof coverage === "object") {
-      gnuPublished = isPublishedNumber(coverage.gnu_suite_pct);
-      corpusPublished = isPublishedNumber(coverage.darkcomb_corpus_pct);
-      if (gnuPublished) {
-        addStatTile(strip, formatNumber(coverage.gnu_suite_pct) + "%", "Coverage from GNU's official test suite");
-      }
-      if (corpusPublished) {
-        addStatTile(strip, formatNumber(coverage.darkcomb_corpus_pct) + "%", "Coverage from the darkcomb corpus");
-      }
-    }
-    var copy = document.getElementById("coverage-gap-copy");
-    if (copy && gnuPublished && corpusPublished) {
-      copy.textContent = "How much of the fuzz target GNU's official test suite reaches, next to how much the darkcomb corpus reaches.";
-    } else if (copy && gnuPublished) {
-      copy.textContent = "How much of the fuzz target GNU's official test suite reaches. The darkcomb corpus coverage is not published yet.";
-    } else if (copy && corpusPublished) {
-      copy.textContent = "How much of the fuzz target the darkcomb corpus reaches. Coverage from GNU's official test suite is not published yet.";
-    }
-    block.hidden = strip.childNodes.length === 0;
-  }
-
-  function renderParity(counts) {
-    var block = document.getElementById("telemetry-parity");
-    var strip = document.getElementById("telemetry-parity-stats");
-    if (!block || !strip) {
-      return;
-    }
-    strip.textContent = "";
-    var parity = counts && counts.diff_parity;
-    if (parity && typeof parity === "object") {
-      if (isPublishedCount(parity.checked)) {
-        addStatTile(strip, formatNumber(parity.checked), "Inputs cross-checked, C vs Rust");
-      }
-      if (isPublishedNumber(parity.agreement_pct)) {
-        addStatTile(strip, formatNumber(parity.agreement_pct) + "%", "C vs Rust agreement");
-      }
-      if (isPublishedCount(parity.port_bugs_fixed)) {
-        addStatTile(strip, formatNumber(parity.port_bugs_fixed), "Port differences caught and fixed");
-      }
-    }
-    block.hidden = strip.childNodes.length === 0;
   }
 
   function renderTelemetry(counts) {
+    proofCounts = counts || null;
+    renderProofSummary();
+    renderProofMeta(counts);
     renderNightly(counts);
-    renderCoverage(counts);
-    renderParity(counts);
   }
 
   function formatUtcTimestamp(value) {
@@ -1000,22 +994,13 @@
     }
     feed.textContent = "";
     var totals = data && data.totals;
-    var totalsStrip = document.createElement("div");
-    totalsStrip.className = "stat-strip telemetry-stats";
+    var hasTotals = false;
+    var i;
     if (totals && typeof totals === "object") {
-      var totalFields = [
-        ["judged", "Pull requests judged"],
-        ["passed", "Pull requests passed"],
-        ["rejected", "Pull requests rejected"]
-      ];
-      var i;
-      for (i = 0; i < totalFields.length; i += 1) {
-        var total = totals[totalFields[i][0]];
-        if (isPublishedCount(total)) {
-          addStatTile(totalsStrip, formatNumber(total), totalFields[i][1]);
-        }
-      }
+      hasTotals = isPublishedCount(totals.judged) || isPublishedCount(totals.passed) || isPublishedCount(totals.rejected);
     }
+    proofReceipts = data || null;
+    renderProofSummary();
     var entries = data && data.entries;
     var valid = [];
     if (entries && typeof entries.length === "number") {
@@ -1033,10 +1018,7 @@
     if (valid.length > 10) {
       valid = valid.slice(0, 10);
     }
-    var shown = totalsStrip.childNodes.length > 0 || valid.length > 0;
-    if (totalsStrip.childNodes.length) {
-      feed.appendChild(totalsStrip);
-    }
+    var shown = hasTotals || valid.length > 0;
     if (valid.length) {
       var disclosure = document.createElement("details");
       disclosure.className = "receipts-disclosure";

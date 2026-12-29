@@ -114,64 +114,19 @@
       </section>
       <section id="proof">
         <h2>Proof</h2>
-        <p>
-          A receipt is proof you can open and check, not a screenshot
-          or a claim on this page. Fuzz numbers, receipts, and caught
-          bugs all live here once they are published.
-        </p>
-        <div class="proof-block">
-          <h3 id="fuzz-rounds">Fuzz rounds</h3>
-          <p>
-            These numbers are copied from darkcomb's published GNU patch
-            Fuzz reports. A field that is not in those reports is left
-            off this page.
-          </p>
-          <div class="stat-strip" id="fuzz-stats">
-            <article class="stat-card" hidden>
-              <strong class="stat-value" id="fuzz-corpus"></strong>
-              <span class="stat-label">Fuzz corpus files</span>
-            </article>
-            <article class="stat-card" hidden>
-              <strong class="stat-value" id="fuzz-crash-hang"></strong>
-              <span class="stat-label">Crash and hang files</span>
-            </article>
-            <article class="stat-card" hidden>
-              <strong class="stat-value" id="fuzz-disagreements"></strong>
-              <span class="stat-label">C vs Rust disagreements</span>
-            </article>
-          </div>
-          <div class="waiting-card" id="fuzz-waiting">
-            <span class="hex-icon" aria-hidden="true"></span>
-            <p class="waiting-title">First fuzz round lands soon</p>
-            <p class="waiting-copy">When darkcomb publishes a fuzz report, the numbers will show up here.</p>
-          </div>
+        <p>Numbers you can open and check, copied from published runs.</p>
+        <div class="proof-summary" id="proof-summary"></div>
+        <p class="proof-summary-meta" id="proof-summary-meta" hidden></p>
+        <div class="waiting-card" id="fuzz-waiting">
+          <span class="hex-icon" aria-hidden="true"></span>
+          <p class="waiting-title">First fuzz round lands soon</p>
+          <p class="waiting-copy">When darkcomb publishes a fuzz report, the numbers will show up here.</p>
         </div>
-        <div class="proof-block telemetry-block" id="telemetry-nightly" hidden>
-          <h3 id="nightly-telemetry">Nightly fuzz telemetry</h3>
-          <p>
-            Counts from darkcomb's published nightly fuzz runs. A field
-            that has not been published is left off this page.
-          </p>
-          <p class="telemetry-meta" id="telemetry-nightly-meta" hidden></p>
+        <details class="proof-detail" id="telemetry-nightly" hidden>
+          <summary>Nightly fuzz detail</summary>
           <div class="stat-strip telemetry-stats" id="telemetry-nightly-stats"></div>
           <div class="telemetry-history" id="telemetry-history" hidden></div>
-        </div>
-        <div class="proof-block telemetry-block" id="telemetry-coverage" hidden>
-          <h3 id="coverage-gap">Coverage gap</h3>
-          <p id="coverage-gap-copy">
-            How much of the fuzz target GNU's official test suite reaches,
-            next to how much the darkcomb corpus reaches.
-          </p>
-          <div class="stat-strip telemetry-stats" id="telemetry-coverage-stats"></div>
-        </div>
-        <div class="proof-block telemetry-block" id="telemetry-parity" hidden>
-          <h3 id="diff-parity">C vs Rust parity</h3>
-          <p>
-            Corpus inputs cross-checked between the GNU C tool and its
-            Rust port, and the port differences that were caught and fixed.
-          </p>
-          <div class="stat-strip telemetry-stats" id="telemetry-parity-stats"></div>
-        </div>
+        </details>
         <div class="proof-block">
           <h3 id="receipt">Check a receipt</h3>
           <div class="receipts-feed" id="receipts-feed" hidden></div>
@@ -183,10 +138,6 @@
         </div>
         <div class="proof-block">
           <h3 id="caught">Caught it</h3>
-          <p>
-            One line for each published bug, with a link you can open
-            and check.
-          </p>
           <div id="caught-list"></div>
         </div>
       </section>
