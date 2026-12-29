@@ -552,9 +552,13 @@
       })
       .then(function (data) {
         renderCaught(data && data.entries);
+        proofCaught = data && Array.isArray(data.entries) ? data.entries : null;
+        renderProofSummary();
       })
       .catch(function () {
         renderCaught(null);
+        proofCaught = null;
+        renderProofSummary();
       });
   }
 
@@ -853,6 +857,71 @@
   var proofCounts = null;
   var proofReceipts = null;
 
+  var proofProjects = null;
+  var proofCaught = null;
+
+  function derivedProofTiles(totals) {
+    var tiles = [];
+    var i;
+    if (Array.isArray(proofProjects)) {
+      var total = 0;
+      var complete = 0;
+      for (i = 0; i < proofProjects.length; i += 1) {
+        var project = proofProjects[i];
+        if (project && isPublishedText(project.upstream)) {
+          total += 1;
+          if (project.status === "complete") {
+            complete += 1;
+          }
+        }
+      }
+      if (total > 0) {
+        tiles.push(["GNU ports complete", formatNumber(complete) + " of " + formatNumber(total)]);
+      }
+    }
+    if (Array.isArray(proofCaught)) {
+      var caught = 0;
+      for (i = 0; i < proofCaught.length; i += 1) {
+        var entry = proofCaught[i];
+        if (entry && typeof entry.text === "string" && entry.text !== "" &&
+            typeof entry.url === "string" && entry.url.indexOf("https://") === 0) {
+          caught += 1;
+        }
+      }
+      tiles.push(["Published bugs caught", formatNumber(caught)]);
+    }
+    if (isNonNegativeInteger(totals.passed) && isNonNegativeInteger(totals.judged) && totals.judged > 0) {
+      var rate = Math.round(totals.passed / totals.judged * 1000) / 10;
+      tiles.push(["Receipt pass rate", formatNumber(rate) + "%"]);
+    }
+    if (contributionsAreValid(forgejoContributions)) {
+      var dayMs = 86400000;
+      var end = Date.parse(forgejoContributions.range_end + "T00:00:00Z");
+      var start = end - 29 * dayMs;
+      var recent = 0;
+      var longest = 0;
+      var current = 0;
+      var previous = null;
+      var days = forgejoContributions.days;
+      for (i = 0; i < days.length; i += 1) {
+        var time = Date.parse(days[i].date + "T00:00:00Z");
+        if (time >= start && time <= end) {
+          recent += days[i].contributions;
+        }
+        current = previous !== null && time - previous === dayMs ? current + 1 : 1;
+        if (current > longest) {
+          longest = current;
+        }
+        previous = time;
+      }
+      tiles.push(["Forgejo contributions, last 30 days", formatNumber(recent)]);
+      if (days.length) {
+        tiles.push(["Longest active streak", formatNumber(longest) + (longest === 1 ? " day" : " days")]);
+      }
+    }
+    return tiles;
+  }
+
   function renderProofSummary() {
     var grid = document.getElementById("proof-summary");
     if (!grid) {
@@ -888,6 +957,14 @@
       addText(tile, "span", fields[i][0]).className = "proof-summary-label";
       addText(tile, "strong", formatNumber(value) + (percent ? "%" : "")).className = "proof-summary-value";
       grid.appendChild(tile);
+    }
+    var derived = derivedProofTiles(totals);
+    for (i = 0; i < derived.length; i += 1) {
+      var derivedTile = document.createElement("article");
+      derivedTile.className = "proof-summary-tile";
+      addText(derivedTile, "span", derived[i][0]).className = "proof-summary-label";
+      addText(derivedTile, "strong", derived[i][1]).className = "proof-summary-value";
+      grid.appendChild(derivedTile);
     }
     grid.hidden = grid.childNodes.length === 0;
   }
@@ -1336,9 +1413,12 @@
       .then(function (data) {
         var grid;
         if (!contributionsAreValid(data)) {
+          forgejoContributions = null;
+          renderProofSummary();
           return;
         }
         forgejoContributions = data;
+        renderProofSummary();
         grid = document.getElementById("featured-grid");
         if (grid) {
           attachForgejoPanel(grid);
@@ -1346,6 +1426,8 @@
       })
       .catch(function () {
         // Missing or invalid data leaves the CI/CD card unchanged.
+        forgejoContributions = null;
+        renderProofSummary();
       });
   }
 
@@ -1374,6 +1456,8 @@
         if (!projects) {
           throw new Error("missing projects");
         }
+        proofProjects = projects;
+        renderProofSummary();
         return loadDarkcombCard(projects);
       })
       .then(function (projects) {
