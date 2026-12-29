@@ -425,7 +425,6 @@
         }
       }, { threshold: 0.4 });
     }
-    node.textContent = formatCount(node, 0);
     countObserver.observe(node);
   }
 
