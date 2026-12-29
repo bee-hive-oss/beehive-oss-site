@@ -13,6 +13,8 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from datetime import date, datetime
 from pathlib import Path
@@ -818,6 +820,571 @@ def check_required_files(findings: Findings) -> None:
             findings.fail(f"missing required file: {name}")
 
 
+ARTICLE_SITE_ORIGIN = "https://beehive-oss.pages.dev"
+ARTICLE_FALLBACK_IMAGE = ARTICLE_SITE_ORIGIN + "/og-image.png"
+
+
+class ArticleHTMLParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.tags: set[str] = set()
+        self.html_lang = ""
+        self.has_charset = False
+        self.in_head = False
+        self.svg_depth = 0
+        self.in_title = False
+        self.title_parts: list[str] = []
+        self.titles: list[str] = []
+        self.meta: dict[str, list[str]] = {}
+        self.links: list[dict[str, str]] = []
+        self.stylesheets: list[str] = []
+        self.scripts: list[str] = []
+        self.refs: list[tuple[str, str]] = []
+        self.anchors: list[str] = []
+        self.nav_stack: list[bool] = []
+        self.nav_links: list[str] = []
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID_TAGS:
+            self.handle_endtag(tag)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        a = {k.lower(): (v or "") for k, v in attrs}
+        self.tags.add(tag)
+        if tag == "svg":
+            self.svg_depth += 1
+        if tag == "html" and a.get("lang", "").strip():
+            self.html_lang = a["lang"].strip()
+        if tag == "head":
+            self.in_head = True
+        if tag == "body":
+            self.in_head = False
+        if tag == "meta":
+            content = a.get("content", "")
+            if a.get("charset", "").strip():
+                self.has_charset = True
+            if a.get("http-equiv", "").lower() == "content-type" and "charset=" in content.lower():
+                self.has_charset = True
+            if self.in_head:
+                keys = {a.get("property", "").strip().lower(), a.get("name", "").strip().lower()}
+                for key in keys - {""}:
+                    self.meta.setdefault(key, []).append(content.strip())
+        if tag == "title" and not self.svg_depth:
+            self.in_title = True
+            self.title_parts = []
+        if tag == "link":
+            self.links.append(a)
+            if "stylesheet" in a.get("rel", "").lower().split():
+                self.stylesheets.append(a.get("href", ""))
+        if tag == "script" and "src" in a:
+            self.scripts.append(a["src"])
+        if tag == "nav":
+            self.nav_stack.append("site-nav" in a.get("class", "").split())
+        if tag == "a" and "href" in a:
+            self.anchors.append(a["href"])
+            if any(self.nav_stack):
+                self.nav_links.append(a["href"])
+        for key in ("href", "src"):
+            if a.get(key):
+                self.refs.append((key, a[key]))
+        if "srcset" in a:
+            for url in parse_article_srcset(a["srcset"]):
+                self.refs.append(("srcset", url))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "head":
+            self.in_head = False
+        if tag == "svg" and self.svg_depth:
+            self.svg_depth -= 1
+        if tag == "title" and self.in_title and not self.svg_depth:
+            self.in_title = False
+            self.titles.append("".join(self.title_parts).strip())
+        if tag == "nav" and self.nav_stack:
+            self.nav_stack.pop()
+
+    def handle_data(self, data: str) -> None:
+        if self.in_title:
+            self.title_parts.append(data)
+
+
+def parse_article_srcset(value: str) -> list[str]:
+    urls: list[str] = []
+    pos = 0
+    while pos < len(value):
+        while pos < len(value) and (value[pos].isspace() or value[pos] == ","):
+            pos += 1
+        start = pos
+        while pos < len(value) and not value[pos].isspace():
+            pos += 1
+        url = value[start:pos]
+        if url.endswith(","):
+            url = url.rstrip(",")
+        else:
+            end = value.find(",", pos)
+            pos = len(value) if end == -1 else end + 1
+        if url:
+            urls.append(url)
+    return urls
+
+
+def parse_article_html(path: Path, findings: Findings, source: str) -> tuple[str, ArticleHTMLParser] | None:
+    parser = ArticleHTMLParser()
+    try:
+        text = read_text(path)
+        parser.feed(text)
+        parser.close()
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        findings.fail(f"{source}: cannot parse HTML: {exc}")
+        return None
+    return text, parser
+
+
+def is_absolute_https(url: str) -> bool:
+    if not url.startswith("https://") or any(ch.isspace() for ch in url):
+        return False
+    try:
+        parsed = urlparse(url)
+        return parsed.scheme == "https" and bool(parsed.hostname)
+    except ValueError:
+        return False
+
+
+def article_has_scheme(url: str) -> bool:
+    raw = url.strip()
+    return raw.startswith("//") or bool(re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", raw))
+
+
+def resolve_article_url(url: str, page: Path) -> Path | None:
+    """Resolve a URL relative to the page and require an existing public target."""
+    raw = url.strip()
+    if not raw or raw.startswith("#"):
+        return None
+    if raw.startswith("//"):
+        return None
+    try:
+        parsed = urlparse(raw)
+    except ValueError as exc:
+        raise CheckFailure(f"invalid URL {url}: {exc}") from exc
+    if parsed.scheme:
+        return None
+    path = unquote(parsed.path)
+    if path.startswith("/"):
+        # Match the home page resolver, which maps root-relative URLs to the
+        # repository root. Reject every such URL because the published site
+        # uses relative links only.
+        raise CheckFailure(f"root-relative local path is not allowed: {url}")
+    target = resolve_local(raw, page.parent)
+    if target is None:
+        return None
+    try:
+        public_path = target.relative_to(SITE.resolve())
+    except ValueError as exc:
+        raise CheckFailure(f"local path is outside public/: {url}") from exc
+    if not target.exists():
+        raise CheckFailure(f"broken local path {url} (expected public/{public_path.as_posix()})")
+    return target
+
+
+def article_page_target(url: str, page: Path) -> Path | None:
+    try:
+        target = resolve_article_url(url, page)
+    except CheckFailure:
+        return None
+    if target is not None and target.is_dir():
+        return (target / "index.html").resolve()
+    return target
+
+
+def article_links_to(links: Iterable[str], page: Path, expected: Path) -> bool:
+    expected = expected.resolve()
+    return any(article_page_target(url, page) == expected for url in links)
+
+
+def check_article_rss_link(page: Path, parser: ArticleHTMLParser, findings: Findings, source: str) -> None:
+    expected = (SITE / "rss.xml").resolve()
+    for link in parser.links:
+        if "alternate" not in link.get("rel", "").lower().split():
+            continue
+        if link.get("type", "").strip().lower() != "application/rss+xml":
+            continue
+        href = link.get("href", "").strip()
+        if href.startswith(ARTICLE_SITE_ORIGIN + "/"):
+            parsed = urlparse(href)
+            if (SITE / unquote(parsed.path).lstrip("/")).resolve() == expected:
+                return
+        elif article_page_target(href, page) == expected:
+            return
+    findings.fail(
+        f"{source}: missing RSS alternate link resolving to public/rss.xml"
+    )
+
+
+def article_site_path(url: str) -> Path | None:
+    parsed = urlparse(url)
+    return (SITE / unquote(parsed.path).lstrip("/")).resolve()
+
+
+def check_article_metadata(parser: ArticleHTMLParser, findings: Findings, source: str) -> None:
+    for key in ("og:title", "og:description", "og:type", "og:url", "og:image", "twitter:card", "twitter:image"):
+        values = parser.meta.get(key, [])
+        if not values or any(not value for value in values):
+            findings.fail(f"{source}: head is missing non-empty {key}")
+    for key in ("og:url", "og:image", "twitter:image"):
+        for value in parser.meta.get(key, []):
+            if not is_absolute_https(value):
+                findings.fail(f"{source}: {key} must be an absolute https:// URL: {value}")
+    for value in parser.meta.get("og:image", []):
+        if not is_absolute_https(value):
+            continue
+        parsed = urlparse(value)
+        if parsed.netloc.lower() != urlparse(ARTICLE_SITE_ORIGIN).netloc:
+            continue
+        target = article_site_path(value)
+        try:
+            if target is None:
+                raise ValueError(value)
+            target.relative_to(SITE.resolve())
+        except ValueError:
+            findings.fail(f"{source}: og:image is outside public/: {value}")
+            continue
+        if not target.is_file():
+            findings.fail(f"{source}: og:image does not exist under public/: {value}")
+
+
+def check_article_page(page: Path, parser: ArticleHTMLParser, text: str, findings: Findings) -> None:
+    source = rel(page)
+    if not HTML_DOCTYPE_RE.search(text):
+        findings.fail(f"{source}: missing <!DOCTYPE html>")
+    if not parser.html_lang:
+        findings.fail(f"{source}: <html> is missing a lang attribute")
+    if not parser.has_charset:
+        findings.fail(f"{source}: missing charset declaration")
+    if not any(parser.titles):
+        findings.fail(f"{source}: missing or empty <title>")
+    for tag in ("header", "main", "footer", "h1"):
+        if tag not in parser.tags:
+            findings.fail(f"{source}: missing <{tag}>")
+    assets = [("stylesheet", url) for url in parser.stylesheets]
+    assets.extend(("script", url) for url in parser.scripts)
+    for kind, url in assets:
+        raw = url.strip()
+        if not raw:
+            findings.fail(f"{source}: {kind} has no local path")
+            continue
+        if article_has_scheme(raw):
+            findings.fail(f"{source}: {kind} must not load from an external host: {url}")
+            continue
+        try:
+            target = resolve_article_url(raw, page)
+        except CheckFailure as exc:
+            findings.fail(f"{source}: {kind}: {exc}")
+            continue
+        if target is None or not target.is_file():
+            findings.fail(f"{source}: missing local {kind}: {url}")
+    for attr, url in parser.refs:
+        try:
+            target = resolve_article_url(url, page)
+        except CheckFailure as exc:
+            findings.fail(f"{source}: {attr}: {exc}")
+            continue
+        if target is not None and target.is_dir():
+            try:
+                path = unquote(urlparse(url.strip()).path)
+            except ValueError:
+                path = ""
+            if attr == "href" and (path.endswith("/") or path in {".", ".."}):
+                if not (target / "index.html").is_file():
+                    findings.fail(f"{source}: {attr}: directory link has no index.html: {url}")
+
+
+def parse_article_feed(path: Path, findings: Findings, source: str) -> ET.Element | None:
+    try:
+        root = ET.parse(path).getroot()
+    except (ET.ParseError, OSError) as exc:
+        findings.fail(f"{source}: RSS is not well-formed XML: {exc}")
+        return None
+    if root.tag != "rss":
+        findings.fail(f"{source}: root element must be <rss>")
+        return None
+    return root
+
+
+def check_article_feed(articles: list[Path], findings: Findings) -> None:
+    source = "public/rss.xml"
+    root = parse_article_feed(SITE / "rss.xml", findings, source)
+    if root is None:
+        return
+    channel = root.find("channel")
+    if channel is None:
+        findings.fail(f"{source}: missing <channel>")
+        return
+
+    def value(element: ET.Element, name: str) -> str:
+        return (element.findtext(name) or "").strip()
+
+    for name in ("title", "link"):
+        if not value(channel, name):
+            findings.fail(f"{source}: channel is missing non-empty <{name}>")
+    items = root.findall("./channel/item")
+    for number, item in enumerate(items, 1):
+        label = f"{source}: item {number}"
+        for name in ("title", "link", "guid", "pubDate"):
+            if not value(item, name):
+                findings.fail(f"{label}: missing non-empty <{name}>")
+        for name in ("link", "guid"):
+            url = value(item, name)
+            if not url:
+                continue
+            match = re.fullmatch(
+                re.escape(ARTICLE_SITE_ORIGIN) + r"/articles/([^/?#\\]+)/", url
+            )
+            slug = unquote(match.group(1)) if match else ""
+            if (
+                not match
+                or not is_absolute_https(url)
+                or slug in {".", ".."}
+                or "/" in slug
+                or "\\" in slug
+                or "\x00" in slug
+            ):
+                findings.fail(
+                    f"{label}: <{name}> must be an absolute article URL under "
+                    f"{ARTICLE_SITE_ORIGIN}/articles/<slug>/: {url}"
+                )
+                continue
+            if not (SITE / "articles" / slug / "index.html").is_file():
+                findings.fail(f"{label}: <{name}> article page does not exist: {url}")
+    if len(items) != len(articles):
+        findings.fail(
+            f"{source}: has {len(items)} item(s), expected {len(articles)} for the published article pages"
+        )
+
+
+def run_article_generator(args: list[str]) -> subprocess.CompletedProcess[str]:
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return subprocess.run(
+        ["python3", "scripts/build_articles.py", *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        errors="replace",
+        env=env,
+    )
+
+
+def generator_output(result: subprocess.CompletedProcess[str]) -> str:
+    return " | ".join(
+        line.strip()
+        for line in (result.stdout + "\n" + result.stderr).splitlines()
+        if line.strip()
+    )
+
+
+def check_article_generator_fixtures(findings: Findings) -> None:
+    with tempfile.TemporaryDirectory(prefix="site-article-check-") as tmp:
+        base = Path(tmp)
+        counter = 0
+
+        def run_fixture(
+            name: str,
+            fields: dict[str, str] | None,
+            slug: str = "fixture-article",
+        ) -> tuple[subprocess.CompletedProcess[str] | None, Path]:
+            nonlocal counter
+            counter += 1
+            folder = base / str(counter)
+            content = folder / "content"
+            out = folder / "out"
+            content.mkdir(parents=True)
+            out.mkdir()
+            if fields is not None:
+                lines = ["---"]
+                lines.extend(f"{key}: {value}" for key, value in fields.items())
+                lines.extend(["---", "", "Fixture article body.", ""])
+                (content / f"{slug}.md").write_text("\n".join(lines), encoding="utf-8")
+            try:
+                result = run_article_generator(
+                    ["--content-dir", str(content), "--out-dir", str(out)]
+                )
+            except OSError as exc:
+                findings.fail(f"article generator fixture ({name}): cannot run: {exc}")
+                return None, out
+            return result, out
+
+        def report(name: str, message: str) -> None:
+            findings.fail(
+                f"article generator fixture ({name}): {message}".replace(str(base), "<temp>")
+            )
+
+        def successful(
+            name: str, fields: dict[str, str] | None
+        ) -> tuple[Path, ET.Element] | None:
+            result, out = run_fixture(name, fields)
+            if result is None:
+                return None
+            if result.returncode != 0:
+                report(name, f"exited {result.returncode}: {generator_output(result)}")
+                return None
+            if not (out / "articles" / "index.html").is_file():
+                report(name, "did not build articles/index.html")
+                return None
+            local = Findings()
+            root = parse_article_feed(out / "rss.xml", local, "rss.xml")
+            for error in local.errors:
+                report(name, error)
+            if root is None:
+                return None
+            if root.find("channel") is None:
+                report(name, "RSS is missing <channel>")
+                return None
+            return out, root
+
+        def single_item(name: str, fields: dict[str, str]) -> tuple[Path, ET.Element] | None:
+            built = successful(name, fields)
+            if built is None:
+                return None
+            out, root = built
+            items = root.findall("./channel/item")
+            if len(items) != 1:
+                report(name, f"RSS has {len(items)} item(s), expected 1")
+                return None
+            if not (out / "articles" / "fixture-article" / "index.html").is_file():
+                report(name, "did not build the article page")
+                return None
+            return out, items[0]
+
+        default = {
+            "title": "Fixture title",
+            "date": "2026-01-02",
+            "summary": "Fixture summary",
+        }
+
+        empty = successful("empty content", None)
+        if empty is not None:
+            items = empty[1].findall(".//item")
+            if items:
+                report("empty content", f"RSS has {len(items)} item(s), expected 0")
+
+        name = "article without cover"
+        no_cover = single_item(name, default)
+        if no_cover is not None:
+            local = Findings()
+            parsed = parse_article_html(
+                no_cover[0] / "articles" / "fixture-article" / "index.html",
+                local,
+                "article page",
+            )
+            for error in local.errors:
+                report(name, error)
+            if parsed is not None:
+                images = parsed[1].meta.get("og:image", [])
+                if images != [ARTICLE_FALLBACK_IMAGE]:
+                    report(
+                        name,
+                        f"og:image must be the absolute site fallback {ARTICLE_FALLBACK_IMAGE}, got {images}",
+                    )
+                elif not (SITE / "og-image.png").is_file():
+                    report(name, "fallback image public/og-image.png does not exist")
+
+        for field, rss_name in (("title", "title"), ("summary", "description")):
+            name = f"RSS escaping in {field}"
+            original = f"""Fixture {field} with & and <tag> and "double" and 'single' quotes &amp;"""
+            fields = dict(default)
+            fields[field] = original
+            built = single_item(name, fields)
+            if built is not None:
+                recovered = built[1].findtext(rss_name)
+                if recovered != original:
+                    report(
+                        name,
+                        f"RSS <{rss_name}> did not preserve the original characters: {recovered!r}",
+                    )
+
+        invalid: list[tuple[str, dict[str, str], str]] = []
+        invalid.append(
+            ("missing cover file", {**default, "cover": "missing-cover.png"}, "fixture-article")
+        )
+        for field in ("title", "date", "summary"):
+            fields = dict(default)
+            del fields[field]
+            invalid.append((f"missing required field {field}", fields, "fixture-article"))
+        invalid.append(("invalid date", {**default, "date": "2026-02-30"}, "fixture-article"))
+        invalid.append(("invalid slug", dict(default), "Invalid Slug"))
+        for name, fields, slug in invalid:
+            result, _out = run_fixture(name, fields, slug)
+            if result is not None and result.returncode == 0:
+                report(name, "generator succeeded but must exit non-zero")
+
+
+def check_articles(findings: Findings) -> None:
+    generator = ROOT / "scripts" / "build_articles.py"
+    articles_dir = SITE / "articles"
+    index = articles_dir / "index.html"
+    feed = SITE / "rss.xml"
+    for path in (generator, index, feed):
+        if not path.is_file():
+            findings.fail(f"missing required file: {path.relative_to(ROOT).as_posix()}")
+
+    if generator.is_file():
+        try:
+            result = run_article_generator(["--check"])
+        except OSError as exc:
+            findings.fail(f"cannot run scripts/build_articles.py --check: {exc}")
+        else:
+            if result.returncode != 0:
+                findings.fail(
+                    "scripts/build_articles.py --check exited "
+                    f"{result.returncode}: {generator_output(result)}"
+                )
+
+    articles = (
+        sorted(p for p in articles_dir.glob("*/index.html") if p.is_file())
+        if articles_dir.is_dir()
+        else []
+    )
+    article_set = set(articles)
+    parsed_pages: dict[Path, ArticleHTMLParser] = {}
+    if articles_dir.is_dir():
+        for page in sorted(articles_dir.rglob("*.html")):
+            if not page.is_file():
+                continue
+            parsed = parse_article_html(page, findings, rel(page))
+            if parsed is None:
+                continue
+            text, parser = parsed
+            parsed_pages[page] = parser
+            check_article_page(page, parser, text, findings)
+            check_article_rss_link(page, parser, findings, rel(page))
+            if page in article_set:
+                check_article_metadata(parser, findings, rel(page))
+                if not article_links_to(parser.anchors, page, index):
+                    findings.fail(f"{rel(page)}: does not link back to public/articles/index.html")
+
+    if index in parsed_pages:
+        for article in articles:
+            if not article_links_to(parsed_pages[index].anchors, index, article):
+                findings.fail(f"public/articles/index.html: does not link to {rel(article)}")
+
+    home = SITE / "index.html"
+    if home.is_file():
+        parsed_home = parse_article_html(home, findings, "public/index.html")
+        if parsed_home is not None:
+            home_parser = parsed_home[1]
+            check_article_rss_link(home, home_parser, findings, "public/index.html")
+            if not article_links_to(home_parser.nav_links, home, index):
+                findings.fail(
+                    "public/index.html: nav.site-nav does not link to public/articles/index.html"
+                )
+
+    if feed.is_file():
+        check_article_feed(articles, findings)
+
+    if generator.is_file():
+        check_article_generator_fixtures(findings)
+
+
 def main() -> int:
     os.chdir(ROOT)
     findings = Findings()
@@ -838,6 +1405,7 @@ def main() -> int:
     check_js(findings)
     check_projects_json(findings)
     check_forgejo_contributions_json(findings)
+    check_articles(findings)
     if findings.errors:
         print("SITE CHECK FAILED")
         for item in findings.errors:
