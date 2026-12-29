@@ -1061,6 +1061,36 @@ summary:focus-visible,
   border-bottom: 1px solid var(--border);
 }
 
+.telemetry-table th[scope="row"] {
+  white-space: nowrap;
+}
+
+@media not all and (min-width: 48rem) {
+  #proof .stat-strip,
+  #proof .telemetry-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  #proof .stat-strip .stat-card,
+  #proof .telemetry-stats .stat-card {
+    padding: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  #proof .stat-strip .stat-card .stat-value,
+  #proof .stat-strip .stat-card strong,
+  #proof .telemetry-stats .stat-card .stat-value,
+  #proof .telemetry-stats .stat-card strong {
+    font-size: 1.75rem;
+  }
+
+  #proof .stat-strip .stat-card .stat-label,
+  #proof .telemetry-stats .stat-card .stat-label {
+    white-space: normal;
+  }
+}
+
 .proof-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
