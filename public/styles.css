@@ -515,6 +515,10 @@ a {
   min-width: 0;
 }
 
+#featured-grid {
+  align-items: start;
+}
+
 .stat-card,
 .feature-card,
 .project-card,
