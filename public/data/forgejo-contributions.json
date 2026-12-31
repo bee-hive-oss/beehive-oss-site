@@ -2,15 +2,11 @@
   "schema": "beehive-oss-site.forgejo-contributions.v1",
   "source": "Forgejo contribution heatmap",
   "window": "last 12 months",
-  "total_contributions": 4219,
-  "active_days": 33,
-  "range_start": "2025-12-21",
-  "range_end": "2026-12-27",
+  "total_contributions": 4347,
+  "active_days": 35,
+  "range_start": "2025-12-24",
+  "range_end": "2026-12-30",
   "days": [
-    {
-      "date": "2026-11-14",
-      "contributions": 15
-    },
     {
       "date": "2026-11-15",
       "contributions": 3
@@ -45,7 +41,7 @@
     },
     {
       "date": "2026-11-29",
-      "contributions": 43
+      "contributions": 35
     },
     {
       "date": "2026-11-30",
@@ -57,7 +53,7 @@
     },
     {
       "date": "2026-12-02",
-      "contributions": 86
+      "contributions": 81
     },
     {
       "date": "2026-12-03",
@@ -69,11 +65,11 @@
     },
     {
       "date": "2026-12-05",
-      "contributions": 69
+      "contributions": 33
     },
     {
       "date": "2026-12-06",
-      "contributions": 23
+      "contributions": 12
     },
     {
       "date": "2026-12-09",
@@ -125,7 +121,7 @@
     },
     {
       "date": "2026-12-23",
-      "contributions": 296
+      "contributions": 282
     },
     {
       "date": "2026-12-24",
@@ -133,12 +129,24 @@
     },
     {
       "date": "2026-12-26",
-      "contributions": 886
+      "contributions": 783
     },
     {
       "date": "2026-12-27",
-      "contributions": 892
+      "contributions": 617
+    },
+    {
+      "date": "2026-12-28",
+      "contributions": 411
+    },
+    {
+      "date": "2026-12-29",
+      "contributions": 109
+    },
+    {
+      "date": "2026-12-30",
+      "contributions": 75
     }
   ],
-  "updated_at": "2026-12-28T05:59:20Z"
+  "updated_at": "2026-12-30T22:55:04Z"
 }

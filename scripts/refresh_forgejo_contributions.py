@@ -5,6 +5,7 @@ Reads FORGEJO_BASE_URL and FORGEJO_TOKEN. FORGEJO_HEATMAP_USER defaults
 to bryan. When both CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET are
 set, those values are sent as request headers. Credentials are never
 printed. A failed request leaves the existing JSON file unchanged.
+Call refresh() to run the same refresh from another program.
 """
 
 from __future__ import annotations
@@ -202,13 +203,30 @@ def write_output(document: dict) -> None:
         fail("could not write the contributions file")
 
 
-def main() -> None:
+def contribution_data(document: dict) -> dict:
+    return {key: value for key, value in document.items() if key != "updated_at"}
+
+
+def refresh() -> bool:
+    """Refresh contributions from Forgejo. Return True when the file changed."""
     base_url = require_env("FORGEJO_BASE_URL")
     token = require_env("FORGEJO_TOKEN")
     user = heatmap_user()
     payload = fetch_heatmap(base_url, token, user)
     document = aggregate(parse_buckets(payload), datetime.now(timezone.utc))
+    if OUT.exists():
+        try:
+            current = json.loads(OUT.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            fail("could not read the existing contributions file")
+        if isinstance(current, dict) and contribution_data(current) == contribution_data(document):
+            return False
     write_output(document)
+    return True
+
+
+def main() -> None:
+    refresh()
 
 
 if __name__ == "__main__":

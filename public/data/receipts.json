@@ -1,12 +1,20 @@
 {
   "schema": "beehive-oss-site.receipts.v1",
-  "updated_at": "2026-12-27T14:46:34Z",
+  "updated_at": "2026-12-30T23:32:29Z",
   "totals": {
-    "judged": 109,
-    "passed": 82,
+    "judged": 110,
+    "passed": 83,
     "rejected": 27
   },
   "entries": [
+    {
+      "repo": "bee-hive-oss/patch-rs",
+      "commit": "d424f01",
+      "commit_url": "https://github.com/bee-hive-oss/patch-rs/commit/d424f0157562c6f797926c0a45c51b1f7d475fa7",
+      "suite": "GNU suite + self-check",
+      "result": "PASS 47/49 GNU, 47/49 self-check",
+      "timestamp": "2026-12-30T23:30:09Z"
+    },
     {
       "repo": "bee-hive-oss/ed-rs",
       "commit": "5d2a617",
@@ -78,14 +86,6 @@
       "suite": "GNU suite + self-check",
       "result": "PASS 47/49 GNU, 47/49 self-check",
       "timestamp": "2026-12-23T22:05:09Z"
-    },
-    {
-      "repo": "bee-hive-oss/patch-rs",
-      "commit": "a1dc464",
-      "commit_url": "https://github.com/bee-hive-oss/patch-rs/commit/a1dc464318c573bc46a87bcf92f78d62f77b67ce",
-      "suite": "GNU suite + self-check",
-      "result": "PASS 47/49 GNU, 47/49 self-check",
-      "timestamp": "2026-12-23T21:57:40Z"
     }
   ]
 }

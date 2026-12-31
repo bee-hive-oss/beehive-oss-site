@@ -4,6 +4,30 @@
     {
       "text": "cargo-fuzz found an integer overflow in the Rust patch port's normal-diff header parsing (parse_normal_hunk) on i64::MAX line numbers in 15 seconds. The fix is merged.",
       "url": "https://github.com/bee-hive-oss/patch-rs/commit/38cda3714e009e7bede2afff448a616bfe53423d"
+    },
+    {
+      "text": "patch-rs: Do not hang on huge null-range hunk offsets (CVE-2026-56289 / GNU patch 2.8)",
+      "url": "https://github.com/bee-hive-oss/patch-rs/commits/main?q=Do+not+hang+on+huge+null-range+hunk+offsets+%28CVE-2026-56289+%2F+GNU+patch+2.8%29"
+    },
+    {
+      "text": "make-rs: Parse .SHELLFLAGS with quotes and nested shells without overflowing the argument buffer",
+      "url": "https://github.com/bee-hive-oss/make-rs/commits/main?q=Parse+.SHELLFLAGS+with+quotes+and+nested+shells+without+overflowing+the+argument+buffer"
+    },
+    {
+      "text": "grep-rs: Read --exclude-from only once and do not hang on a one-shot FIFO",
+      "url": "https://github.com/bee-hive-oss/grep-rs/commits/main?q=Read+--exclude-from+only+once+and+do+not+hang+on+a+one-shot+FIFO"
+    },
+    {
+      "text": "cpio-rs: Bound tape_buffered_peek so a short pipe cannot overflow the input buffer",
+      "url": "https://github.com/bee-hive-oss/cpio-rs/commits/main?q=Bound+tape_buffered_peek+so+a+short+pipe+cannot+overflow+the+input+buffer"
+    },
+    {
+      "text": "m4-rs: Reject out-of-range substr lengths without a signed overflow or crash",
+      "url": "https://github.com/bee-hive-oss/m4-rs/commits/main?q=Reject+out-of-range+substr+lengths+without+a+signed+overflow+or+crash"
+    },
+    {
+      "text": "m4-rs: Reject frozen-state lengths that would overflow during m4 -R reload",
+      "url": "https://github.com/bee-hive-oss/m4-rs/commits/main?q=Reject+frozen-state+lengths+that+would+overflow+during+m4+-R+reload"
     }
   ]
 }
