@@ -68,7 +68,6 @@
     function refreshToggle() {
       var current = document.documentElement.getAttribute("data-theme") || "light";
       toggle.textContent = themeLabel(current);
-      toggle.setAttribute("aria-pressed", current === "dark" ? "true" : "false");
     }
 
     refreshToggle();
