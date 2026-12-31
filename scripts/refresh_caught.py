@@ -241,7 +241,7 @@ LEADING_ISSUE = re.compile(r"^(?:(?:an?|integer|signed|unsigned|buffer|heap|stac
 
 def is_bug_fix(title: str) -> bool:
     # A revert quotes the title of the fix it takes back.
-    if re.match(r"revert\b", title, re.I):
+    if re.match(r"revert\s+[\"']", title, re.I):
         return False
     if ISSUE.search(title) and (FIX.search(title) or REMEDY.search(title) or LEADING_ISSUE.search(title)):
         return True
