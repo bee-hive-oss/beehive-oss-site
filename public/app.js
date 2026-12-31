@@ -562,6 +562,9 @@
   }
 
   function loadFuzzCounts() {
+    if (!document.getElementById("proof-summary")) {
+      return;
+    }
     fetch("data/darkcomb-counts.json")
       .then(function (response) {
         if (!response.ok) {
@@ -1402,6 +1405,9 @@
   }
 
   function loadForgejoContributions() {
+    if (!document.getElementById("proof-summary")) {
+      return;
+    }
     fetch("data/forgejo-contributions.json")
       .then(function (response) {
         if (!response.ok) {
