@@ -940,9 +940,9 @@
       ["Inputs cross-checked, C vs Rust", parity.checked, false],
       ["C vs Rust agreement", parity.agreement_pct, true],
       ["Port differences caught and fixed", parity.port_bugs_fixed, false],
-      ["Pull requests judged", totals.judged, false],
-      ["Pull requests passed", totals.passed, false],
-      ["Pull requests rejected", totals.rejected, false]
+      ["Commits judged", totals.judged, false],
+      ["Commits passed", totals.passed, false],
+      ["Commits rejected", totals.rejected, false]
     ];
     var i;
     for (i = 0; i < fields.length; i += 1) {
