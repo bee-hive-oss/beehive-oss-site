@@ -127,6 +127,9 @@ def parse_buckets(payload: object) -> list[tuple[int, int]]:
         if not is_int(contributions) or contributions < 0:
             fail("heatmap contributions is not a non-negative integer")
         rows.append((timestamp, contributions))
+    # Forgejo also answers with [] when the token may not see the activity.
+    if not rows:
+        fail("heatmap is empty")
     return rows
 
 
