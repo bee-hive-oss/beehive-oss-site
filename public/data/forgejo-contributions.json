@@ -2,7 +2,7 @@
   "schema": "beehive-oss-site.forgejo-contributions.v1",
   "source": "Forgejo contribution heatmap",
   "window": "last 12 months",
-  "total_contributions": 5348,
+  "total_contributions": 5366,
   "active_days": 36,
   "range_start": "2025-12-24",
   "range_end": "2026-12-30",
@@ -149,8 +149,8 @@
     },
     {
       "date": "2026-12-30",
-      "contributions": 242
+      "contributions": 260
     }
   ],
-  "updated_at": "2026-12-31T02:19:22Z"
+  "updated_at": "2026-12-31T02:36:29Z"
 }
