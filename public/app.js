@@ -744,9 +744,16 @@
       empty.hidden = !!anyMatch;
     }
 
-    form.addEventListener("change", update);
+    // The filter also adds and removes cards above itself, so keep it where the reader is.
+    function updateInPlace() {
+      var top = form.getBoundingClientRect().top;
+      update();
+      window.scrollBy(0, form.getBoundingClientRect().top - top);
+    }
+
+    form.addEventListener("change", updateInPlace);
     if (search) {
-      search.addEventListener("input", update);
+      search.addEventListener("input", updateInPlace);
     }
     repaintProjects = update;
     update();
@@ -1430,8 +1437,29 @@
       });
   }
 
+  // Data that arrives above a #target pushes it off the screen, so jump again until the reader moves.
+  function holdHashTarget() {
+    var target = document.getElementById(window.location.hash.slice(1));
+    var visit = window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (!target || !("ResizeObserver" in window) || (visit && visit.type !== "navigate")) {
+      return;
+    }
+    var observer = new ResizeObserver(function () {
+      target.scrollIntoView();
+    });
+    observer.observe(document.body);
+    function release() {
+      observer.disconnect();
+    }
+    ["wheel", "touchmove", "pointerdown", "keydown", "hashchange"].forEach(function (type) {
+      window.addEventListener(type, release, { once: true, passive: true });
+    });
+    window.setTimeout(release, 5000);
+  }
+
   ready(function () {
     document.documentElement.classList.add("js-ready");
+    holdHashTarget();
     initTheme();
     initCounts();
     loadFuzzCounts();
