@@ -40,6 +40,10 @@ The contact form at `/contact/` needs a Workers KV namespace bound as
 `CONTACT_INQUIRIES` on the Cloudflare Pages project. Without that binding,
 `POST /api/contact` returns HTTP 503 and the form cannot store inquiries.
 
+Stored inquiries expire after 365 days. The same namespace also holds a
+per-client counter, keyed by a hash of the client address, that allows at most
+5 accepted submissions per client per hour. See `/privacy/` for details.
+
 ## Articles
 
 Articles live in `content/articles/` as one Markdown file per article.

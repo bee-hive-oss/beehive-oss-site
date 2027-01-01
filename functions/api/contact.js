@@ -1,6 +1,20 @@
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TOPICS = new Set(["commercial-license", "partnership", "other"]);
 
+const INQUIRY_TTL_SECONDS = 365 * 24 * 60 * 60;
+const RATE_LIMIT = 5;
+const RATE_WINDOW_SECONDS = 60 * 60;
+
+async function clientKey(request) {
+  var ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  var digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+  var hex = "";
+  new Uint8Array(digest).forEach(function (byte) {
+    hex += byte.toString(16).padStart(2, "0");
+  });
+  return "rate:" + hex;
+}
+
 function jsonResponse(body, status) {
   return new Response(JSON.stringify(body), {
     status: status || 200,
@@ -81,6 +95,21 @@ export async function onRequest(context) {
     );
   }
 
+  var kv = context.env.CONTACT_INQUIRIES;
+  var rateKey = await clientKey(context.request);
+  var count = 0;
+  try {
+    count = parseInt((await kv.get(rateKey)) || "0", 10) || 0;
+  } catch (err) {
+    count = 0;
+  }
+  if (count >= RATE_LIMIT) {
+    return jsonResponse(
+      { ok: false, error: "Too many messages. Try again later." },
+      429
+    );
+  }
+
   var stamp = new Date().toISOString();
   var id = crypto.randomUUID();
   var key = stamp.replace(/[:.]/g, "-") + "-" + id;
@@ -94,9 +123,19 @@ export async function onRequest(context) {
   };
 
   try {
-    await context.env.CONTACT_INQUIRIES.put(key, JSON.stringify(record));
+    await kv.put(key, JSON.stringify(record), {
+      expirationTtl: INQUIRY_TTL_SECONDS,
+    });
   } catch (err) {
     return jsonResponse({ ok: false, error: "Unable to save your message. Try again later." }, 500);
+  }
+
+  try {
+    await kv.put(rateKey, String(count + 1), {
+      expirationTtl: RATE_WINDOW_SECONDS,
+    });
+  } catch (err) {
+    // The inquiry is saved; a missed counter update should not fail the request.
   }
 
   return jsonResponse({ ok: true });

@@ -467,6 +467,7 @@ def page(
             '            <a href="https://x.com/bee__805">@bee__805 on X</a>',
             '            <a href="https://buymeacoffee.com/bee805">Buy Me a Coffee</a>',
             '            <a href="' + prefix + 'licensing/">Licensing</a>',
+            '            <a href="' + prefix + 'privacy/">Privacy</a>',
             "          </div>",
             "        </div>",
             "      </div>",

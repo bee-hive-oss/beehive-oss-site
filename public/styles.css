@@ -1761,6 +1761,23 @@ body.licensing-page main > section {
   margin-top: 2rem;
 }
 
+body.privacy-page main > section {
+  padding-top: 2.5rem;
+}
+
+.privacy-section {
+  max-width: 46rem;
+}
+
+.privacy-section h2 {
+  margin-top: 1.75rem;
+}
+
+.contact-privacy-note {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+
 .brand-link {
   color: inherit;
   text-decoration: none;
