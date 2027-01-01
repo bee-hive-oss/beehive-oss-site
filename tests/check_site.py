@@ -820,7 +820,7 @@ def check_required_files(findings: Findings) -> None:
             findings.fail(f"missing required file: {name}")
 
 
-ARTICLE_SITE_ORIGIN = "https://beehive-oss.pages.dev"
+ARTICLE_SITE_ORIGIN = "https://beehiveoss.org"
 ARTICLE_FALLBACK_IMAGE = ARTICLE_SITE_ORIGIN + "/og-image.png"
 
 
@@ -1385,6 +1385,143 @@ def check_articles(findings: Findings) -> None:
         check_article_generator_fixtures(findings)
 
 
+NEW_SITE_ORIGIN = "https://beehiveoss.org"
+
+
+def check_new_domain_metadata(findings: Findings) -> None:
+    pages = [SITE / "index.html", SITE / "articles" / "index.html"]
+    articles_dir = SITE / "articles"
+    if articles_dir.is_dir():
+        pages.extend(sorted(p for p in articles_dir.glob("*/index.html") if p.is_file()))
+    prefix = NEW_SITE_ORIGIN + "/"
+    for page in pages:
+        if not page.is_file():
+            findings.fail(f"missing required file: {rel(page)}")
+            continue
+        parsed = parse_article_html(page, findings, rel(page))
+        if parsed is None:
+            continue
+        parser = parsed[1]
+        source = rel(page)
+        canonicals = [
+            link.get("href", "").strip()
+            for link in parser.links
+            if "canonical" in link.get("rel", "").lower().split()
+        ]
+        if not canonicals:
+            findings.fail(f"{source}: missing <link rel=\"canonical\">")
+        for href in canonicals:
+            if not href.startswith(prefix):
+                findings.fail(f"{source}: canonical must start with {prefix}: {href}")
+        for key in ("og:url", "og:image", "twitter:image"):
+            values = parser.meta.get(key, [])
+            if not values:
+                findings.fail(f"{source}: missing {key}")
+            for value in values:
+                if not value.startswith(prefix):
+                    findings.fail(f"{source}: {key} must start with {prefix}: {value}")
+
+
+def check_new_domain_feed(findings: Findings) -> None:
+    source = "public/rss.xml"
+    feed = SITE / "rss.xml"
+    if not feed.is_file():
+        return
+    root = parse_article_feed(feed, findings, source)
+    if root is None:
+        return
+    prefix = NEW_SITE_ORIGIN + "/"
+    channel = root.find("channel")
+    if channel is None:
+        return
+    link = (channel.findtext("link") or "").strip()
+    if not link.startswith(prefix):
+        findings.fail(f"{source}: channel <link> must start with {prefix}: {link}")
+    for number, item in enumerate(root.findall("./channel/item"), 1):
+        for name in ("link", "guid"):
+            value = (item.findtext(name) or "").strip()
+            if not value.startswith(prefix):
+                findings.fail(
+                    f"{source}: item {number} <{name}> must start with {prefix}: {value}"
+                )
+
+
+MIDDLEWARE_CHECK_JS = r"""
+import { pathToFileURL } from "node:url";
+const OLD_HOST = ["beehive", "oss", "pages", "dev"].join(".").replace("beehive.oss", "beehive-oss");
+const problems = [];
+const mod = await import(pathToFileURL(process.argv[2]).href);
+if (typeof mod.onRequest !== "function") {
+  problems.push("functions/_middleware.js: does not export onRequest");
+} else {
+  const marker = { marker: true };
+  const cases = [
+    ["https://" + OLD_HOST + "/", 301, "https://beehiveoss.org/"],
+    ["https://" + OLD_HOST + "/articles/?x=1", 301, "https://beehiveoss.org/articles/?x=1"],
+    ["https://" + OLD_HOST.toUpperCase() + "/", 301, "https://beehiveoss.org/"],
+    ["https://beehiveoss.org/articles/", 0, ""],
+    ["https://www.beehiveoss.org/", 0, ""],
+    ["https://2c838863." + OLD_HOST + "/", 0, ""],
+  ];
+  for (const [url, status, location] of cases) {
+    let nextCalled = false;
+    const context = {
+      request: new Request(url),
+      next: async () => { nextCalled = true; return marker; },
+    };
+    let response;
+    try {
+      response = await mod.onRequest(context);
+    } catch (err) {
+      problems.push("functions/_middleware.js: onRequest threw for " + url + ": " + err);
+      continue;
+    }
+    if (status === 301) {
+      if (!response || response.status !== 301) {
+        problems.push("functions/_middleware.js: " + url + " must return 301, got " + (response && response.status));
+      } else if (response.headers.get("location") !== location) {
+        problems.push("functions/_middleware.js: " + url + " must redirect to " + location + ", got " + response.headers.get("location"));
+      }
+    } else if (response !== marker || !nextCalled) {
+      problems.push("functions/_middleware.js: " + url + " must be passed to next() unchanged");
+    }
+  }
+}
+for (const p of problems) console.log(p);
+"""
+
+
+def check_domain_redirect(findings: Findings) -> None:
+    source = "functions/_middleware.js"
+    path = ROOT / "functions" / "_middleware.js"
+    if not path.is_file():
+        findings.fail(f"missing required file: {source}")
+        return
+    node = shutil.which("node")
+    if not node:
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        script = Path(tmp) / "middleware_check.mjs"
+        script.write_text(MIDDLEWARE_CHECK_JS, encoding="utf-8")
+        try:
+            result = subprocess.run(
+                [node, str(script), str(path)],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            findings.fail(f"{source}: cannot run redirect check: {exc}")
+            return
+    if result.returncode != 0:
+        err = (result.stderr or result.stdout or "").strip()
+        findings.fail(f"{source}: redirect check failed to run: {err}")
+        return
+    for line in result.stdout.splitlines():
+        if line.strip():
+            findings.fail(line.strip())
+
+
 def main() -> int:
     os.chdir(ROOT)
     findings = Findings()
@@ -1406,6 +1543,9 @@ def main() -> int:
     check_projects_json(findings)
     check_forgejo_contributions_json(findings)
     check_articles(findings)
+    check_new_domain_metadata(findings)
+    check_new_domain_feed(findings)
+    check_domain_redirect(findings)
     if findings.errors:
         print("SITE CHECK FAILED")
         for item in findings.errors:

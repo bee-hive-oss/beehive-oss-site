@@ -1723,3 +1723,40 @@ body.contact-page h1 {
   opacity: 0.65;
   cursor: not-allowed;
 }
+
+body.licensing-page main > section {
+  padding-top: 2.5rem;
+}
+
+.licensing-section {
+  max-width: 60rem;
+}
+
+.licensing-table-wrap {
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+
+.licensing-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.licensing-table caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.licensing-table th,
+.licensing-table td {
+  border: 1px solid var(--border, #d0d0d0);
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.licensing-commercial {
+  margin-top: 2rem;
+}

@@ -1,6 +1,6 @@
 # Agent guide for beehive-oss-site
 
-Public portfolio site for Bee Hive OSS, published on Cloudflare Pages at https://beehive-oss.pages.dev. Tagline: one bee, a hive of bots. License: GPL-3.0-or-later. Credited to Bee (`@bee__805` on X), Grok Bot, and Nori.
+Public portfolio site for Bee Hive OSS, published on Cloudflare Pages at https://beehiveoss.org. Tagline: one bee, a hive of bots. License: GPL-3.0-or-later. Credited to Bee (`@bee__805` on X), Grok Bot, and Nori.
 
 The site is plain HTML, CSS, and vanilla JavaScript only, with no npm, bundler, framework or CDN. It must stay that way.
 
