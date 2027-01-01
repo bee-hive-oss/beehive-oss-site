@@ -1823,3 +1823,14 @@ body.privacy-page main > section {
   max-width: 46rem;
   padding-top: 2.5rem;
 }
+
+.crash-caption {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.crash-caption-history {
+  margin-top: 0.6rem;
+}

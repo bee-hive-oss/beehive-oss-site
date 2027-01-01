@@ -591,6 +591,29 @@
   }
 
   function loadFuzzCounts() {
+    var fuzzIds = [
+      "hero-fuzz-corpus",
+      "hero-updated",
+      "fuzz-waiting",
+      "fuzz-corpus",
+      "fuzz-crash-hang",
+      "fuzz-disagreements",
+      "featured-spotlight",
+      "proof-summary",
+      "telemetry-nightly",
+      "telemetry-coverage",
+      "telemetry-parity"
+    ];
+    var used = false;
+    for (var f = 0; f < fuzzIds.length; f += 1) {
+      if (document.getElementById(fuzzIds[f])) {
+        used = true;
+        break;
+      }
+    }
+    if (!used) {
+      return;
+    }
     fetch(dataUrl("darkcomb-counts.json"))
       .then(function (response) {
         if (!response.ok) {
@@ -638,6 +661,16 @@
       });
   }
 
+  var CRASH_CAPTION =
+    "These are the files saved by fuzzing because they caused a crash or a hang. Several files can come from the same bug, so the number is not a count of separate bugs, and the count itself does not say how many are fixed.";
+
+  function crashCaption(className) {
+    var note = document.createElement("p");
+    note.className = className;
+    note.textContent = CRASH_CAPTION;
+    return note;
+  }
+
   var SPOTLIGHT_FIELDS = [
     ["corpus", "Fuzz corpus files"],
     ["crash_and_hang_files", "Crash and hang files"],
@@ -667,6 +700,9 @@
       }
       var label = addText(tile, "span", SPOTLIGHT_FIELDS[i][1]);
       label.className = "spotlight-label";
+      if (SPOTLIGHT_FIELDS[i][0] === "crash_and_hang_files") {
+        tile.appendChild(crashCaption("crash-caption"));
+      }
       group.appendChild(tile);
     }
     return group.childNodes.length ? group : null;
@@ -875,6 +911,7 @@
       }
       table.appendChild(body);
       historyBox.appendChild(table);
+      historyBox.appendChild(crashCaption("crash-caption crash-caption-history"));
       shown = true;
     }
     historyBox.hidden = !rows.length;
@@ -984,6 +1021,9 @@
       tile.className = "proof-summary-tile";
       addText(tile, "span", fields[i][0]).className = "proof-summary-label";
       addText(tile, "strong", formatNumber(value) + (percent ? "%" : "")).className = "proof-summary-value";
+      if (fields[i][0] === "Crash and hang files") {
+        tile.appendChild(crashCaption("crash-caption"));
+      }
       grid.appendChild(tile);
     }
     var derived = derivedProofTiles(totals);
@@ -1431,6 +1471,9 @@
   }
 
   function loadForgejoContributions() {
+    if (!document.getElementById("featured-grid") && !document.getElementById("proof-summary")) {
+      return;
+    }
     fetch(dataUrl("forgejo-contributions.json"))
       .then(function (response) {
         if (!response.ok) {
