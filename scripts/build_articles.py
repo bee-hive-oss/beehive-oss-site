@@ -27,7 +27,7 @@ DEFAULT_CONTENT = ROOT / "content" / "articles"
 DEFAULT_OUT = ROOT / "public"
 SITE_ORIGIN = "https://beehiveoss.org"
 FALLBACK_IMAGE = SITE_ORIGIN + "/og-image.png"
-FALLBACK_ALT = "Bee Hive OSS, one bee, a hive of bots"
+FALLBACK_ALT = "Bee Hive OSS logo, a gold honeycomb in a hexagon, beside the headline Don't trust the bots. Check the receipt."
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 KEY_RE = re.compile(r"^[a-z0-9_]+$")
 HEADING_RE = re.compile(r"^(#{1,3}) +(.*?)\s*$")
@@ -408,7 +408,10 @@ def page(
         + html.escape(description, quote=True)
         + '">',
         '    <meta property="og:type" content="' + html.escape(og_type, quote=True) + '">',
+        '    <meta property="og:site_name" content="Bee Hive OSS">',
         '    <link rel="icon" href="' + prefix + 'favicon.svg" type="image/svg+xml">',
+        '    <link rel="icon" href="' + prefix + 'favicon.ico" sizes="16x16 32x32 48x48">',
+        '    <link rel="apple-touch-icon" href="' + prefix + 'apple-touch-icon.png">',
         '    <link rel="canonical" href="' + html.escape(canonical, quote=True) + '">',
         '    <meta property="og:url" content="' + html.escape(canonical, quote=True) + '">',
         '    <meta property="og:image" content="' + html.escape(image, quote=True) + '">',
