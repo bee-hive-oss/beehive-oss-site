@@ -770,6 +770,33 @@ def load_articles(content_dir: Path) -> tuple[list[Article], list[str]]:
     return ordered(articles), []
 
 
+def sitemap_paths(public: Path) -> list[str]:
+    """Site paths for the sitemap, discovered from the files in public/."""
+    paths = ["/"]
+    for entry in sorted(public.iterdir(), key=lambda item: item.name):
+        if entry.is_dir() and (entry / "index.html").is_file():
+            paths.append("/" + entry.name + "/")
+    articles_dir = public / "articles"
+    if articles_dir.is_dir():
+        for entry in sorted(articles_dir.iterdir(), key=lambda item: item.name):
+            if entry.is_dir() and (entry / "index.html").is_file():
+                paths.append("/articles/" + entry.name + "/")
+    return paths
+
+
+def render_sitemap(public: Path) -> bytes:
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for path in sitemap_paths(public):
+        lines.append("  <url>")
+        lines.append("    <loc>" + html.escape(SITE_ORIGIN + path, quote=False) + "</loc>")
+        lines.append("  </url>")
+    lines.append("</urlset>")
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
 def write_tree(articles: list[Article], dest: Path) -> list[str]:
     articles_dir = dest / "articles"
     articles_dir.mkdir(parents=True, exist_ok=True)
@@ -852,6 +879,11 @@ def diff_messages(built: Path, public: Path) -> list[str]:
         messages.append("public/rss.xml: missing from committed output")
     elif built_rss.read_bytes() != committed_rss.read_bytes():
         messages.append("public/rss.xml: differs from generated output")
+    committed_sitemap = public / "sitemap.xml"
+    if not committed_sitemap.is_file():
+        messages.append("public/sitemap.xml: missing from committed output")
+    elif committed_sitemap.read_bytes() != render_sitemap(public):
+        messages.append("public/sitemap.xml: differs from generated output")
     return messages
 
 
@@ -892,6 +924,10 @@ def install_tree(built: Path, dest_root: Path) -> None:
             if entry.name not in slugs:
                 remove_path(entry)
     place_file(built / "rss.xml", dest_root / "rss.xml")
+    sitemap = dest_root / "sitemap.xml"
+    temporary = sitemap.with_name(sitemap.name + ".tmp")
+    temporary.write_bytes(render_sitemap(dest_root))
+    os.replace(temporary, sitemap)
 
 
 def build(content_dir: Path, out_dir: Path, check: bool) -> int:

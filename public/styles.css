@@ -1761,6 +1761,18 @@ body.licensing-page main > section {
   margin-top: 2rem;
 }
 
+body.not-found-page main > section {
+  padding-top: 2.5rem;
+}
+
+.not-found-section {
+  max-width: 46rem;
+}
+
+.not-found-links a {
+  margin-right: 1rem;
+}
+
 body.privacy-page main > section {
   padding-top: 2.5rem;
 }

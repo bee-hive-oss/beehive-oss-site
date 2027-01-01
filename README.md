@@ -44,6 +44,13 @@ Stored inquiries expire after 365 days. The same namespace also holds a
 per-client counter, keyed by a hash of the client address, that allows at most
 5 accepted submissions per client per hour. See `/privacy/` for details.
 
+## Pages and sitemap
+
+`scripts/build_articles.py` also writes `public/sitemap.xml` from the pages
+present in `public/`. After adding or removing a page, run
+`python3 scripts/build_articles.py` to regenerate the sitemap, and commit the
+result.
+
 ## Articles
 
 Articles live in `content/articles/` as one Markdown file per article.
