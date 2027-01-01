@@ -36,6 +36,10 @@ https://bee-hive-oss.github.io as the intended public URL.
 
 A `public/.nojekyll` file is present because the site proof script requires it.
 
+The contact form at `/contact/` needs a Workers KV namespace bound as
+`CONTACT_INQUIRIES` on the Cloudflare Pages project. Without that binding,
+`POST /api/contact` returns HTTP 503 and the form cannot store inquiries.
+
 ## Articles
 
 Articles live in `content/articles/` as one Markdown file per article.
