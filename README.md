@@ -24,9 +24,9 @@ with fetch, which some browsers block from a raw file path.
 
 ## Cloudflare Pages
 
-The live site is https://beehive-oss.pages.dev.
+The live site is https://beehiveoss.org.
 
-- Live site: [beehive-oss.pages.dev](https://beehive-oss.pages.dev)
+- Live site: [beehiveoss.org](https://beehiveoss.org)
 - License: GPL-3.0-or-later (see `LICENSE`)
 
 The public site is a zero-dependency static page (plain HTML, CSS, and
