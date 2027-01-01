@@ -1761,6 +1761,19 @@ body.licensing-page main > section {
   margin-top: 2rem;
 }
 
+body.security-page main > section {
+  padding-top: 2.5rem;
+}
+
+.security-section {
+  max-width: 46rem;
+}
+
+.security-steps {
+  margin: 0.75rem 0 1rem;
+  padding-left: 1.5rem;
+}
+
 body.about-page main > section {
   padding-top: 2.5rem;
 }

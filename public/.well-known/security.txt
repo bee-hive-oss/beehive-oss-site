@@ -1,0 +1,5 @@
+Contact: https://beehiveoss.org/contact/
+Policy: https://beehiveoss.org/security/
+Canonical: https://beehiveoss.org/.well-known/security.txt
+Preferred-Languages: en
+Expires: 2028-01-01T00:00:00.000Z
