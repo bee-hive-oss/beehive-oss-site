@@ -25,7 +25,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONTENT = ROOT / "content" / "articles"
 DEFAULT_OUT = ROOT / "public"
-SITE_ORIGIN = "https://beehive-oss.pages.dev"
+SITE_ORIGIN = "https://beehiveoss.org"
 FALLBACK_IMAGE = SITE_ORIGIN + "/og-image.png"
 FALLBACK_ALT = "Bee Hive OSS, one bee, a hive of bots"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")

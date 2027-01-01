@@ -820,7 +820,7 @@ def check_required_files(findings: Findings) -> None:
             findings.fail(f"missing required file: {name}")
 
 
-ARTICLE_SITE_ORIGIN = "https://beehive-oss.pages.dev"
+ARTICLE_SITE_ORIGIN = "https://beehiveoss.org"
 ARTICLE_FALLBACK_IMAGE = ARTICLE_SITE_ORIGIN + "/og-image.png"
 
 
