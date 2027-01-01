@@ -7,8 +7,7 @@
       "upstream": "GNU ed 1.22.6",
       "status": "complete",
       "notes": "Official suite: 243 tests, all passing.",
-      "url": "https://github.com/bee-hive-oss/ed-rs",
-      "license": "GPL-3.0-or-later"
+      "url": "https://github.com/bee-hive-oss/ed-rs"
     },
     {
       "id": "patch-rs",
@@ -17,48 +16,43 @@
       "upstream": "GNU patch 2.8.1",
       "status": "complete",
       "notes": "Official suite: 47 of 49 tests passing. GNU patch 2.8.1 itself scores 47 of 49 on this suite, because upstream marks 2 tests as expected failures.",
-      "url": "https://github.com/bee-hive-oss/patch-rs",
-      "license": "GPL-3.0-or-later"
+      "url": "https://github.com/bee-hive-oss/patch-rs"
     },
     {
       "id": "sed-rs",
       "name": "sed-rs",
-      "description": "A Rust port of GNU sed.",
+      "description": "A planned Rust port of GNU sed.",
       "upstream": "GNU sed 4.10",
-      "status": "in-progress",
+      "status": "planned",
       "notes": "Official suite: 74 tests.",
-      "url": "https://github.com/bee-hive-oss/sed-rs",
-      "license": "GPL-3.0-or-later"
+      "url": "https://github.com/bee-hive-oss/sed-rs"
     },
     {
       "id": "grep-rs",
       "name": "grep-rs",
-      "description": "A Rust port of GNU grep.",
+      "description": "A planned Rust port of GNU grep.",
       "upstream": "GNU grep 3.12",
-      "status": "in-progress",
+      "status": "planned",
       "notes": "Official suite: 128 tests.",
-      "url": "https://github.com/bee-hive-oss/grep-rs",
-      "license": "GPL-3.0-or-later"
+      "url": "https://github.com/bee-hive-oss/grep-rs"
     },
     {
       "id": "gawk-rs",
       "name": "gawk-rs",
-      "description": "A Rust port of GNU awk (gawk).",
+      "description": "A planned Rust port of GNU awk (gawk).",
       "upstream": "GNU awk 5.4.2",
-      "status": "in-progress",
+      "status": "planned",
       "notes": "Official suite: 663 tests.",
-      "url": "https://github.com/bee-hive-oss/gawk-rs",
-      "license": "GPL-3.0-or-later"
+      "url": "https://github.com/bee-hive-oss/gawk-rs"
     },
     {
       "id": "m4-rs",
       "name": "m4-rs",
-      "description": "A Rust port of GNU M4.",
+      "description": "A planned Rust port of GNU M4.",
       "upstream": "GNU M4 1.4.21",
-      "status": "in-progress",
+      "status": "planned",
       "notes": "Official suite: 243 tests.",
-      "url": "https://github.com/bee-hive-oss/m4-rs",
-      "license": "GPL-3.0-or-later"
+      "url": "https://github.com/bee-hive-oss/m4-rs"
     },
     {
       "id": "bc-rs",
@@ -67,48 +61,43 @@
       "upstream": "GNU bc 1.08.2",
       "status": "planned",
       "notes": "Official suite: 19 tests.",
-      "url": "https://github.com/bee-hive-oss/bc-rs",
-      "license": "GPL-3.0-or-later"
+      "url": "https://github.com/bee-hive-oss/bc-rs"
     },
     {
       "id": "gzip-rs",
       "name": "gzip-rs",
-      "description": "A Rust port of GNU gzip.",
+      "description": "A planned Rust port of GNU gzip.",
       "upstream": "GNU gzip 1.15",
-      "status": "in-progress",
+      "status": "planned",
       "notes": "Official suite: 34 tests.",
-      "url": "https://github.com/bee-hive-oss/gzip-rs",
-      "license": "GPL-3.0-or-later"
+      "url": "https://github.com/bee-hive-oss/gzip-rs"
     },
     {
       "id": "cpio-rs",
       "name": "cpio-rs",
-      "description": "A Rust port of GNU cpio.",
+      "description": "A planned Rust port of GNU cpio.",
       "upstream": "GNU cpio 2.15",
-      "status": "in-progress",
+      "status": "planned",
       "notes": "Official suite: 17 tests.",
-      "url": "https://github.com/bee-hive-oss/cpio-rs",
-      "license": "GPL-3.0-or-later"
+      "url": "https://github.com/bee-hive-oss/cpio-rs"
     },
     {
       "id": "tar-rs",
       "name": "tar-rs",
-      "description": "A Rust port of GNU tar.",
+      "description": "A planned Rust port of GNU tar.",
       "upstream": "GNU tar 1.35",
-      "status": "in-progress",
+      "status": "planned",
       "notes": "Official suite: 244 tests.",
-      "url": "https://github.com/bee-hive-oss/tar-rs",
-      "license": "GPL-3.0-or-later"
+      "url": "https://github.com/bee-hive-oss/tar-rs"
     },
     {
       "id": "make-rs",
       "name": "make-rs",
-      "description": "A Rust port of GNU make.",
+      "description": "A planned Rust port of GNU make.",
       "upstream": "GNU make 4.4.1",
-      "status": "in-progress",
+      "status": "planned",
       "notes": "Official suite: 137 tests.",
-      "url": "https://github.com/bee-hive-oss/make-rs",
-      "license": "GPL-3.0-or-later"
+      "url": "https://github.com/bee-hive-oss/make-rs"
     },
     {
       "id": "unwindowed",
@@ -134,8 +123,7 @@
       "status": "in-progress",
       "category": "other",
       "notes": "Public release planned.",
-      "url": "https://github.com/bee-hive-oss/darkcomb",
-      "license": "AGPL-3.0-or-later"
+      "url": "https://github.com/bee-hive-oss/darkcomb"
     },
     {
       "id": "library-of-truth",
