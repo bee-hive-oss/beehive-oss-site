@@ -151,6 +151,14 @@
     }
     var summary = addText(card, "p", project.description || "");
     summary.className = "card-summary";
+    var license = addText(
+      card,
+      "p",
+      typeof project.license === "string" && project.license
+        ? "License: " + project.license
+        : "License: See project repository"
+    );
+    license.className = "card-license";
     if (project.url) {
       var link = document.createElement("a");
       link.href = project.url;
@@ -538,11 +546,32 @@
     }
   }
 
+  function dataUrl(name) {
+    // Pages under a top-level directory such as /projects/ sit one level down.
+    var path = window.location.pathname.replace(/index\.html$/, "");
+    var parts = path.split("/").filter(function (part) {
+      return part !== "";
+    });
+    var depth = parts.length;
+    if (path.charAt(path.length - 1) !== "/" && parts.length && /\.[a-z0-9]+$/i.test(parts[parts.length - 1])) {
+      depth -= 1;
+    }
+    var prefix = "";
+    for (var i = 0; i < depth; i += 1) {
+      prefix += "../";
+    }
+    return prefix + "data/" + name;
+  }
+
+  function isProjectsPage() {
+    return !!document.body && document.body.classList.contains("projects-page");
+  }
+
   function loadCaught() {
     if (!document.getElementById("caught-list")) {
       return;
     }
-    fetch("data/caught.json")
+    fetch(dataUrl("caught.json"))
       .then(function (response) {
         if (!response.ok) {
           throw new Error("caught missing");
@@ -562,7 +591,7 @@
   }
 
   function loadFuzzCounts() {
-    fetch("data/darkcomb-counts.json")
+    fetch(dataUrl("darkcomb-counts.json"))
       .then(function (response) {
         if (!response.ok) {
           throw new Error("counts missing");
@@ -593,7 +622,7 @@
   }
 
   function loadDarkcombCard(projects) {
-    return fetch("data/darkcomb-card.json")
+    return fetch(dataUrl("darkcomb-card.json"))
       .then(function (response) {
         if (!response.ok) {
           return null;
@@ -1153,7 +1182,7 @@
     if (!document.getElementById("receipts-feed")) {
       return;
     }
-    fetch("data/receipts.json")
+    fetch(dataUrl("receipts.json"))
       .then(function (response) {
         if (!response.ok) {
           throw new Error("receipts missing");
@@ -1402,7 +1431,7 @@
   }
 
   function loadForgejoContributions() {
-    fetch("data/forgejo-contributions.json")
+    fetch(dataUrl("forgejo-contributions.json"))
       .then(function (response) {
         if (!response.ok) {
           throw new Error("contributions missing");
@@ -1434,16 +1463,18 @@
     document.documentElement.classList.add("js-ready");
     initTheme();
     initCounts();
-    loadFuzzCounts();
-    loadCaught();
-    loadReceipts();
-    loadForgejoContributions();
+    if (!isProjectsPage()) {
+      loadFuzzCounts();
+      loadCaught();
+      loadReceipts();
+      loadForgejoContributions();
+    }
 
     var grid = document.getElementById("projects-grid");
     if (!grid) {
       return;
     }
-    fetch("data/projects.json")
+    fetch(dataUrl("projects.json"))
       .then(function (response) {
         if (!response.ok) {
           throw new Error("fetch failed");
@@ -1457,6 +1488,9 @@
         }
         proofProjects = projects;
         renderProofSummary();
+        if (isProjectsPage()) {
+          return projects;
+        }
         return loadDarkcombCard(projects);
       })
       .then(function (projects) {

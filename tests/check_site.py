@@ -52,7 +52,7 @@ STYLE_EXEMPT = {"LICENSE"}
 
 ALLOWED_STATUSES = {"complete", "in-progress", "planned"}
 PROJECT_REQUIRED = ("id", "name", "description", "status")
-PROJECT_OPTIONAL = {"notes", "url", "upstream", "category"}
+PROJECT_OPTIONAL = {"notes", "url", "upstream", "category", "license"}
 PROJECT_CATEGORIES = {"gnu-port", "other"}
 REQUIRED_PROJECT_IDS = {
     "ed-rs",
@@ -623,6 +623,11 @@ def check_projects_json(findings: Findings) -> None:
             )
         if "notes" in item and item["notes"] is not None and not isinstance(item["notes"], str):
             findings.fail(f"{prefix}.notes must be a string when present")
+        if "license" in item:
+            if not isinstance(item["license"], str):
+                findings.fail(f"{prefix}.license must be a string when present")
+            elif not item["license"].strip():
+                findings.fail(f"{prefix}.license must be non-empty when present")
         if "url" in item and item["url"] is not None:
             if not isinstance(item["url"], str):
                 findings.fail(f"{prefix}.url must be a string or null")
