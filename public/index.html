@@ -113,7 +113,8 @@
           are the proof layer behind the rest of the work.
         </p>
         <div id="featured-spotlight"></div>
-        <div id="featured-grid"></div>
+        <div id="featured-grid"><p class="feed-status feed-loading" hidden>Loading...</p></div>
+        <noscript><p>Featured work needs JavaScript to load here. See the repositories at <a href="https://github.com/bee-hive-oss">Bee Hive OSS on GitHub</a>.</p></noscript>
       </section>
       <section id="proof">
         <h2>Proof</h2>
@@ -121,7 +122,8 @@
         <div class="proof-summary" id="proof-summary"></div>
         <p class="crash-caption crash-caption-proof" id="proof-crash-note" hidden></p>
         <p class="proof-summary-meta" id="proof-summary-meta" hidden></p>
-        <div class="waiting-card" id="fuzz-waiting">
+        <p class="feed-status" id="fuzz-status" role="status" hidden></p>
+        <div class="waiting-card" id="fuzz-waiting" hidden>
           <span class="hex-icon" aria-hidden="true"></span>
           <p class="waiting-title">First fuzz round lands soon</p>
           <p class="waiting-copy">When darkcomb publishes a fuzz report, the numbers will show up here.</p>
@@ -134,7 +136,8 @@
         <div class="proof-block">
           <h3 id="receipt">Check a receipt</h3>
           <div class="receipts-feed" id="receipts-feed" hidden></div>
-          <div class="waiting-card" id="receipt-waiting">
+          <p class="feed-status" id="receipt-status" role="status" hidden></p>
+          <div class="waiting-card" id="receipt-waiting" hidden>
             <span class="hex-icon" aria-hidden="true"></span>
             <p class="waiting-title">First public receipt lands soon</p>
             <p class="waiting-copy">The receipt at the top of this page is an example only. A real receipt will land here when one is published.</p>
@@ -175,7 +178,7 @@
       </section>
       <section id="projects">
         <h2>Projects</h2>
-        <form id="project-filters" class="filter-bar" action="#projects">
+        <form id="project-filters" class="filter-bar" action="#projects" hidden>
           <fieldset class="filter-pills">
             <legend>Status</legend>
             <label class="filter-pill">
@@ -199,12 +202,14 @@
             <input id="project-search" class="filter-search" name="q" type="search">
           </label>
         </form>
-        <div id="projects-grid"></div>
+        <div id="projects-grid"><p class="feed-status feed-loading" hidden>Loading...</p></div>
+        <noscript><p>The project list needs JavaScript to load here. Browse the projects at <a href="https://github.com/bee-hive-oss">Bee Hive OSS on GitHub</a>.</p></noscript>
         <p class="view-all-projects"><a href="projects/">View all projects</a></p>
       </section>
       <section id="other-projects">
         <h2>Other projects</h2>
         <div id="other-projects-grid"></div>
+        <noscript><p>Other projects are listed at <a href="https://github.com/bee-hive-oss">Bee Hive OSS on GitHub</a>.</p></noscript>
       </section>
     </main>
     <footer class="site-footer">

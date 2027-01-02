@@ -541,6 +541,14 @@
     }
   }
 
+  function setFeedStatus(id, text) {
+    var status = document.getElementById(id);
+    if (status) {
+      status.textContent = text;
+      status.hidden = !text;
+    }
+  }
+
   function makeWaitingCard(title, copy) {
     var card = document.createElement("div");
     card.className = "waiting-card";
@@ -637,6 +645,7 @@
   }
 
   function loadFuzzCounts() {
+    setFeedStatus("fuzz-status", "Loading...");
     var fuzzIds = [
       "hero-fuzz-corpus",
       "hero-updated",
@@ -668,6 +677,7 @@
         return response.json();
       })
       .then(function (counts) {
+        setFeedStatus("fuzz-status", "");
         recordFeedUpdate("fuzz", counts);
         showUpdated();
         if (!counts) {
@@ -685,8 +695,9 @@
         }
       })
       .catch(function () {
-        // A missing counts file keeps the stat cards hidden and shows the waiting card.
-        showFuzzWaiting(true);
+        // A missing counts file keeps the stat cards hidden.
+        showFuzzWaiting(false);
+        setFeedStatus("fuzz-status", "Fuzz data is unavailable right now. Try again later.");
         renderTelemetry(null);
       });
   }
@@ -1273,6 +1284,7 @@
     if (!document.getElementById("receipts-feed")) {
       return;
     }
+    setFeedStatus("receipt-status", "Loading...");
     fetch(dataUrl("receipts.json"))
       .then(function (response) {
         if (!response.ok) {
@@ -1281,12 +1293,18 @@
         return response.json();
       })
       .then(function (data) {
+        setFeedStatus("receipt-status", "");
         recordFeedUpdate("receipts", data);
         showUpdated();
         renderReceipts(data);
       })
       .catch(function () {
         renderReceipts(null);
+        var waiting = document.getElementById("receipt-waiting");
+        if (waiting) {
+          waiting.hidden = true;
+        }
+        setFeedStatus("receipt-status", "Receipts are unavailable right now. Try again later.");
       });
   }
 
@@ -1559,6 +1577,10 @@
 
   ready(function () {
     document.documentElement.classList.add("js-ready");
+    var initialLoading = document.querySelectorAll(".feed-loading");
+    for (var loadingIndex = 0; loadingIndex < initialLoading.length; loadingIndex += 1) {
+      initialLoading[loadingIndex].hidden = false;
+    }
     initTheme();
     initCounts();
     if (!isProjectsPage()) {
@@ -1571,6 +1593,10 @@
     var grid = document.getElementById("projects-grid");
     if (!grid) {
       return;
+    }
+    var filters = document.getElementById("project-filters");
+    if (filters) {
+      filters.hidden = false;
     }
     fetch(dataUrl("projects.json"))
       .then(function (response) {
@@ -1596,6 +1622,10 @@
         bindFilters(grid, projects, document.getElementById("other-projects-grid"));
       })
       .catch(function () {
+        var featuredLoading = document.querySelector("#featured-grid .feed-loading");
+        if (featuredLoading) {
+          featuredLoading.textContent = "Featured work is unavailable right now. Try again later.";
+        }
         grid.textContent = "";
         addText(
           grid,

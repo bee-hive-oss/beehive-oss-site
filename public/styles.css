@@ -1144,6 +1144,11 @@ summary:focus-visible,
   overflow-wrap: anywhere;
 }
 
+.feed-status {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+}
+
 #fuzz-waiting:not([hidden]) {
   margin-top: 1rem;
 }
