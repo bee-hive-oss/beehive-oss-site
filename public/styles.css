@@ -1763,6 +1763,51 @@ body.licensing-page main > section {
   vertical-align: top;
 }
 
+@media (max-width: 47.99rem) {
+  .licensing-table,
+  .licensing-table tbody,
+  .licensing-table tr,
+  .licensing-table tbody th,
+  .licensing-table tbody td {
+    display: block;
+  }
+
+  .licensing-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .licensing-table caption {
+    display: block;
+  }
+
+  .licensing-table tbody tr {
+    border: 1px solid var(--border);
+    margin-bottom: 0.75rem;
+  }
+
+  .licensing-table tbody th,
+  .licensing-table tbody td {
+    border: 0;
+  }
+
+  .licensing-table tbody th {
+    padding-bottom: 0.2rem;
+  }
+
+  .licensing-table tbody td {
+    padding-top: 0.2rem;
+  }
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
 .licensing-commercial {
   margin-top: 2rem;
 }
