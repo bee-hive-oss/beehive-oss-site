@@ -1498,9 +1498,8 @@ body.article-page h1 {
   min-width: 0;
   max-width: 100%;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .article-thumb,
@@ -1516,6 +1515,32 @@ body.article-page h1 {
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   background: var(--card);
+}
+
+@media (min-width: 48rem) {
+  .article-list {
+    max-width: 100%;
+  }
+
+  .article-list-item:has(> .article-thumb) {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 70ch);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 1.5rem;
+    row-gap: 0.35rem;
+  }
+
+  .article-list-item > .article-thumb {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: 100%;
+    margin-top: 0;
+    align-self: start;
+  }
+
+  .article-list-item:has(> .article-thumb) > :not(.article-thumb) {
+    grid-column: 2;
+  }
 }
 
 .article-cover {
