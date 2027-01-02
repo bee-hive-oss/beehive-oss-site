@@ -301,14 +301,16 @@
     return { ports: ports, others: others, featured: featured };
   }
 
-  function paint(grid, empty, projects, status, query) {
+  function paint(grid, empty, projects, status, query, limit) {
     grid.textContent = "";
     var shown = 0;
     var i;
     for (i = 0; i < projects.length; i += 1) {
       if (matches(projects[i], status, query)) {
-        grid.appendChild(renderCard(projects[i]));
-        shown += 1;
+        if (!limit || shown < limit) {
+          grid.appendChild(renderCard(projects[i]));
+          shown += 1;
+        }
       }
     }
     empty.hidden = shown !== 0;
@@ -876,10 +878,19 @@
       if (featuredGrid && featuredEmpty) {
         featuredShown = paint(featuredGrid, featuredEmpty, featuredRest, status, query);
       }
-      var portsShown = paint(grid, empty, groups.ports, status, query);
+      var preview = !isProjectsPage() && (!status || status === "all") && !query;
+      var ports = groups.ports;
+      if (preview) {
+        ports = groups.ports.filter(function (project) {
+          return project.status === "complete";
+        }).concat(groups.ports.filter(function (project) {
+          return project.status !== "complete";
+        }));
+      }
+      var portsShown = paint(grid, empty, ports, status, query, preview ? 6 : 0);
       var otherShown = 0;
       if (otherGrid && otherEmpty) {
-        otherShown = paint(otherGrid, otherEmpty, groups.others, status, query);
+        otherShown = paint(otherGrid, otherEmpty, groups.others, status, query, preview ? 3 : 0);
       }
       var anyMatch = spotlightShown || featuredShown || portsShown || otherShown;
       if (featuredEmpty) {
