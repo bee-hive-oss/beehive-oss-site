@@ -1172,7 +1172,6 @@
       return value;
     }
     return new Intl.DateTimeFormat("en-US", {
-      timeZone: "UTC",
       month: "short",
       day: "numeric",
       year: "numeric",
