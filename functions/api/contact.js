@@ -1,5 +1,5 @@
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const TOPICS = new Set(["commercial-license", "partnership", "other"]);
+const TOPICS = new Set(["commercial-license", "partnership", "security", "other"]);
 
 const INQUIRY_TTL_SECONDS = 365 * 24 * 60 * 60;
 const RATE_LIMIT = 5;
