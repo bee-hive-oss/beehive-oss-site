@@ -483,18 +483,9 @@
     if (!node) {
       return;
     }
-    var newest = null;
-    var feed;
-    for (feed in feedUpdatedAt) {
-      if (Object.prototype.hasOwnProperty.call(feedUpdatedAt, feed)) {
-        var value = feedUpdatedAt[feed];
-        if (value !== null && (newest === null || Date.parse(value) > Date.parse(newest))) {
-          newest = value;
-        }
-      }
-    }
-    if (newest !== null) {
-      node.textContent = "Last updated " + formatUtcTimestamp(newest);
+    var updated = feedUpdatedAt.fuzz;
+    if (updated) {
+      node.textContent = "Fuzz data updated " + formatUtcTimestamp(updated);
       node.hidden = false;
       return;
     }
@@ -727,6 +718,8 @@
       })
       .catch(function () {
         // A missing counts file keeps the stat cards hidden.
+        recordFeedUpdate("fuzz", null);
+        showUpdated();
         showFuzzWaiting(false);
         setFeedStatus("fuzz-status", "Fuzz data is unavailable right now. Try again later.");
         renderTelemetry(null);
