@@ -125,12 +125,17 @@ def parse_link(src: str, index: int) -> tuple[str, str, int] | None:
     if cursor + 1 >= len(src) or src[cursor + 1] != "(":
         return None
     end = cursor + 2
-    while end < len(src) and src[end] != ")":
+    depth = 0
+    while end < len(src) and (src[end] != ")" or depth):
         if src[end] == "\\" and end + 1 < len(src):
             end += 2
             continue
+        depth += {"(": 1, ")": -1}.get(src[end], 0)
         end += 1
-    if end >= len(src) or src[end] != ")":
+    if end >= len(src):
+        # No balanced end, for example a lone "(" in the title: take the first ")".
+        end = find_token(src, cursor + 2, ")")
+    if end == -1:
         return None
     label = src[index + 1 : cursor]
     inside = src[cursor + 2 : end].strip()
@@ -156,7 +161,8 @@ def render_inline(src: str) -> str:
             length = 1
             while index + length < limit and src[index + length] == "`":
                 length += 1
-            close = find_token(src, index + length, "`" * length)
+            # A backslash does not escape anything inside a code span.
+            close = src.find("`" * length, index + length)
             if close != -1:
                 content = src[index + length : close]
                 if (
@@ -270,6 +276,24 @@ def is_block_start(line: str) -> bool:
     return False
 
 
+def take_items(lines: list[str], index: int, pattern: re.Pattern[str]) -> tuple[list[str], int]:
+    """Collect list items with their wrapped lines. Blank lines may separate items."""
+    items: list[str] = []
+    while index < len(lines):
+        line = lines[index]
+        matched = pattern.match(line)
+        if matched:
+            items.append(matched.group(matched.lastindex).strip())
+        elif line.strip():
+            if is_block_start(line.strip()):
+                break
+            items[-1] += " " + line.strip()
+        elif index + 1 == len(lines) or not pattern.match(lines[index + 1]):
+            break
+        index += 1
+    return items, index
+
+
 def parse_blocks(lines: list[str]) -> list[tuple]:
     blocks: list[tuple] = []
     index = 0
@@ -309,24 +333,13 @@ def parse_blocks(lines: list[str]) -> list[tuple]:
             index += 1
             continue
         if UL_RE.match(line):
-            items: list[str] = []
-            while index < total:
-                matched = UL_RE.match(lines[index])
-                if not matched:
-                    break
-                items.append(matched.group(1).strip())
-                index += 1
+            items, index = take_items(lines, index, UL_RE)
             blocks.append(("ul", items))
             continue
-        if OL_RE.match(line):
-            items = []
-            while index < total:
-                matched = OL_RE.match(lines[index])
-                if not matched:
-                    break
-                items.append(matched.group(2).strip())
-                index += 1
-            blocks.append(("ol", items))
+        first = OL_RE.match(line)
+        if first:
+            items, index = take_items(lines, index, OL_RE)
+            blocks.append(("ol", items, int(first.group(1))))
             continue
         paragraph = [line.strip()]
         index += 1
@@ -351,7 +364,8 @@ def render_blocks(blocks: list[tuple]) -> str:
             parts.append("<ul>" + items + "</ul>")
         elif kind == "ol":
             items = "".join("<li>" + render_inline(item) + "</li>" for item in block[1])
-            parts.append("<ol>" + items + "</ol>")
+            start = "" if block[2] == 1 else ' start="' + str(block[2]) + '"'
+            parts.append("<ol" + start + ">" + items + "</ol>")
         elif kind == "quote":
             inner = render_blocks(block[1])
             parts.append("<blockquote>" + inner + "</blockquote>")
@@ -485,13 +499,6 @@ def page(
     return "\n".join(lines)
 
 
-def indent_block(text: str, spaces: int) -> str:
-    pad = " " * spaces
-    if not text:
-        return ""
-    return "\n".join(pad + line if line else "" for line in text.split("\n"))
-
-
 def cover_alt_text(article: Article) -> str:
     if article.cover_alt:
         return article.cover_alt
@@ -562,7 +569,8 @@ def render_article_main(article: Article) -> str:
     rendered = render_markdown(article.body).strip("\n")
     lines.append('          <div class="article-body">')
     if rendered:
-        lines.append(indent_block(rendered, 12))
+        # Not indented like the page around it, because <pre> would show the spaces.
+        lines.append(rendered)
     lines.append("          </div>")
     lines.append("        </article>")
     lines.append("      </section>")
