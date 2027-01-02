@@ -1,12 +1,20 @@
 {
   "schema": "beehive-oss-site.receipts.v1",
-  "updated_at": "2027-01-01T19:58:29Z",
+  "updated_at": "2027-01-02T19:17:18Z",
   "totals": {
-    "judged": 374,
+    "judged": 375,
     "passed": 352,
-    "rejected": 22
+    "rejected": 23
   },
   "entries": [
+    {
+      "repo": "bee-hive-oss/darkcomb",
+      "commit": "758de55",
+      "commit_url": "https://github.com/bee-hive-oss/darkcomb/commits/main",
+      "suite": "check",
+      "result": "FAIL",
+      "timestamp": "2027-01-02T19:10:59Z"
+    },
     {
       "repo": "bee-hive-oss/tar-rs",
       "commit": "50b4808",
@@ -78,14 +86,6 @@
       "suite": "check",
       "result": "PASS",
       "timestamp": "2027-01-01T19:50:59Z"
-    },
-    {
-      "repo": "bee-hive-oss/cpio-rs",
-      "commit": "1fcf7dc",
-      "commit_url": "https://github.com/bee-hive-oss/cpio-rs/commits/main",
-      "suite": "check",
-      "result": "PASS",
-      "timestamp": "2027-01-01T19:50:34Z"
     }
   ]
 }
