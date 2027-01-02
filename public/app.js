@@ -513,6 +513,29 @@
     }
   }
 
+  function showGnuCompleteCount(projects) {
+    var node = document.getElementById("hero-gnu-complete");
+    if (!node || !Array.isArray(projects)) {
+      return;
+    }
+    var total = 0;
+    var complete = 0;
+    for (var i = 0; i < projects.length; i += 1) {
+      var project = projects[i];
+      if (project && project.category !== "other") {
+        total += 1;
+        if (project.status === "complete") {
+          complete += 1;
+        }
+      }
+    }
+    var card = statCardOf(node);
+    if (card) {
+      card.hidden = total === 0;
+    }
+    node.textContent = formatNumber(complete) + " of " + formatNumber(total);
+  }
+
   function setPublishedCount(id, value) {
     var node = document.getElementById(id);
     if (!node) {
@@ -1612,6 +1635,7 @@
         }
         proofProjects = projects;
         showGnuToolsCount(projects);
+        showGnuCompleteCount(projects);
         renderProofSummary();
         if (isProjectsPage()) {
           return projects;
