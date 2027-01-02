@@ -240,6 +240,9 @@ LEADING_ISSUE = re.compile(r"^(?:(?:an?|integer|signed|unsigned|buffer|heap|stac
 
 
 def is_bug_fix(title: str) -> bool:
+    # A revert quotes the title of the fix it takes back.
+    if re.match(r"revert\s+[\"']", title, re.I):
+        return False
     if ISSUE.search(title) and (FIX.search(title) or REMEDY.search(title) or LEADING_ISSUE.search(title)):
         return True
     gnu_compare = bool(re.search(r"\bGNU\b", title, re.I) and COMPARE.search(title))
@@ -293,10 +296,12 @@ def refresh() -> bool:
                 duplicate = True
                 break
             # Earlier hand-written entries may describe the same fix in different words.
+            # Entries from this script carry the title, so another title is another fix.
             if (
                 isinstance(existing_url, str)
                 and isinstance(existing_text, str)
                 and (existing_url == project["url"] or existing_url.startswith(project["url"] + "/"))
+                and not existing_url.startswith(project["url"] + "/commits/main?q=")
                 and identifiers(existing_text) & identifiers(title)
             ):
                 duplicate = True
