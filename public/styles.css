@@ -1109,7 +1109,7 @@ summary:focus-visible,
 .proof-summary-tile {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 0.3rem;
   min-width: 0;
   padding: 0.65rem 0.8rem;
@@ -1854,6 +1854,17 @@ body.privacy-page main > section {
   color: var(--muted);
   font-size: 0.8rem;
   line-height: 1.35;
+}
+
+.crash-caption-proof {
+  margin-top: 0.75rem;
+  max-width: none;
+}
+
+.crash-caption-spotlight {
+  grid-column: 1 / -1;
+  margin-top: 0;
+  max-width: none;
 }
 
 .crash-caption-history {

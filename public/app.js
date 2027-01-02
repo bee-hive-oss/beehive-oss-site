@@ -747,10 +747,11 @@
       }
       var label = addText(tile, "span", SPOTLIGHT_FIELDS[i][1]);
       label.className = "spotlight-label";
-      if (SPOTLIGHT_FIELDS[i][0] === "crash_and_hang_files") {
-        tile.appendChild(crashCaption("crash-caption"));
-      }
       group.appendChild(tile);
+    }
+    if (isPublishedCount(counts.crash_and_hang_files)) {
+      var note = crashCaption("crash-caption crash-caption-spotlight");
+      group.appendChild(note);
     }
     return group.childNodes.length ? group : null;
   }
@@ -1068,9 +1069,6 @@
       tile.className = "proof-summary-tile";
       addText(tile, "span", fields[i][0]).className = "proof-summary-label";
       addText(tile, "strong", formatNumber(value) + (percent ? "%" : "")).className = "proof-summary-value";
-      if (fields[i][0] === "Crash and hang files") {
-        tile.appendChild(crashCaption("crash-caption"));
-      }
       grid.appendChild(tile);
     }
     var derived = derivedProofTiles(totals);
@@ -1082,6 +1080,12 @@
       grid.appendChild(derivedTile);
     }
     grid.hidden = grid.childNodes.length === 0;
+    var proofNote = document.getElementById("proof-crash-note");
+    if (proofNote) {
+      var showNote = isPublishedCount(counts.crash_and_hang_files);
+      proofNote.textContent = showNote ? CRASH_CAPTION : "";
+      proofNote.hidden = !showNote;
+    }
   }
 
   function renderProofMeta(counts) {
