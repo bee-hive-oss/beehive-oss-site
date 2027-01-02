@@ -39,7 +39,17 @@ End the block with exactly one `Answer:` line, stating the conclusion in one sen
 
 ### Editing or deleting an existing test
 
-Editing or deleting an existing test needs the maintainer's `ok-to-change-tests` label. Only the `ok-to-change-tests` label applied by the maintainer counts; nobody else's label counts. The approval resets if the ticket or pull request changes afterward, and the maintainer must approve it again. Protected files remain protected even with this label.
+Outside tickets and pull requests may add new tests through the `Test proof:` block. Existing tests can never be edited or deleted by outside contributors. This applies to every test already on `main`. An outside pull request that edits or deletes an existing test always fails. There is no label or maintainer approval that allows such a change.
+
+### Report a test that needs to change
+
+If you think an existing test is wrong, open a ticket titled "Report a test that needs to change" and put your report in Goal:
+
+- The test: its file path and test name.
+- Why: explain why you think the test is wrong.
+- Evidence: describe a failing case, include command output, or point to a spec.
+
+Do not include edited test code. Write `None` under Allowed files. Maintainers review the report and make any test change themselves.
 
 ### Write the ticket in your own words
 
