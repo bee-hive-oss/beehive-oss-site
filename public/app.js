@@ -618,6 +618,9 @@
       link.href = valid[i].url;
       link.textContent = valid[i].text;
       line.appendChild(link);
+      if (/\/commits\/[^/?#]+\?/.test(valid[i].url)) {
+        addText(line, "span", " (search repository history)").className = "caught-history-label";
+      }
       list.appendChild(line);
     }
   }
@@ -1197,6 +1200,10 @@
       if (isPublishedText(entry.commit_url) && entry.commit_url.indexOf("https://") === 0) {
         var commitLink = addText(commitCell, "a", entry.commit);
         commitLink.href = entry.commit_url;
+        if (/\/commits\/[^/?#]+\/?(?:[?#]|$)/.test(entry.commit_url)) {
+          var historyLabel = addText(commitLink, "span", "repository history");
+          historyLabel.className = "receipt-history-label";
+        }
       } else {
         commitCell.textContent = entry.commit;
       }

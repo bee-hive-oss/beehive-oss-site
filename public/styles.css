@@ -1298,6 +1298,17 @@ summary:focus-visible,
   overflow-wrap: anywhere;
 }
 
+.receipt-history-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.caught-history-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
 .receipt-check,
 .receipt-detail,
 .receipt-time {

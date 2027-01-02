@@ -258,6 +258,23 @@ def identifiers(text: str) -> set[str]:
     return set(re.findall(r"\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b", text))
 
 
+def exact_public_fix(project: dict, pull: dict) -> str | None:
+    """Read an explicitly recorded public fix link from a merged pull request."""
+    source = pull.get("original_url")
+    candidates = [source] if isinstance(source, str) else []
+    body = pull.get("body")
+    if isinstance(body, str):
+        candidates.extend(re.findall(r"(?m)^Public fix:[ \t]*(\S+)[ \t]*$", body))
+    pattern = re.compile(
+        re.escape(project["url"]) + r"/(?:commit/[0-9a-f]{7,40}|pull/[1-9][0-9]*)"
+    )
+    found = []
+    for candidate in candidates:
+        if pattern.fullmatch(candidate) and candidate not in found:
+            found.append(candidate)
+    return found[0] if len(found) == 1 else None
+
+
 def refresh() -> bool:
     """Add merged public bug fixes from Forgejo. Return True when the file changed."""
     fj = Forgejo()
@@ -279,10 +296,12 @@ def refresh() -> bool:
                 continue
             query = urllib.parse.urlencode({"q": title})
             url = project["url"] + "/commits/main?" + query
-            candidates.append((str(pull.get("merged_at") or ""), project["id"], pull.get("number") or 0, project, title, {"text": text, "url": url}))
+            exact = exact_public_fix(project, pull)
+            entry = {"text": text, "url": exact or url}
+            candidates.append((str(pull.get("merged_at") or ""), project["id"], pull.get("number") or 0, project, title, entry, url, exact))
 
     candidates.sort(key=lambda x: (x[0], x[1], x[2]))
-    for _, _, _, project, title, entry in candidates:
+    for _, _, _, project, title, entry, fallback, exact in candidates:
         duplicate = False
         for existing in entries:
             if not isinstance(existing, dict):
@@ -303,6 +322,17 @@ def refresh() -> bool:
                 break
         if not duplicate:
             entries.append(entry)
+        elif exact:
+            # Upgrade only the generated search link for this exact entry.
+            for index, existing in enumerate(entries):
+                if (
+                    isinstance(existing, dict)
+                    and existing.get("text") == entry["text"]
+                    and existing.get("url") == fallback
+                ):
+                    updated = dict(existing)
+                    updated["url"] = exact
+                    entries[index] = updated
     if entries == old["entries"]:
         return False
     document = dict(old)
