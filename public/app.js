@@ -396,6 +396,12 @@
       }
       var t = Math.min(1, (now - start) / COUNT_MS);
       var eased = 1 - Math.pow(1 - t, 3);
+      if (node.id === "hero-gnu-tools") {
+        var currentTarget = countTarget(node);
+        if (currentTarget !== null) {
+          target = currentTarget;
+        }
+      }
       node.textContent = formatCount(node, Math.round(target * eased));
       if (t < 1) {
         window.requestAnimationFrame(step);
@@ -447,24 +453,64 @@
     }
   }
 
-  var UPDATED_FIELDS = ["updated", "updated_at", "last_updated", "generated_at", "timestamp"];
+  var feedUpdatedAt = {};
 
-  function showUpdated(counts) {
+  function recordFeedUpdate(feed, data) {
+    var value = null;
+    if (
+      data &&
+      typeof data === "object" &&
+      !Array.isArray(data) &&
+      typeof data.updated_at === "string" &&
+      data.updated_at.replace(/^\s+|\s+$/g, "") !== "" &&
+      isFinite(Date.parse(data.updated_at))
+    ) {
+      value = data.updated_at;
+    }
+    feedUpdatedAt[feed] = value;
+  }
+
+  function showUpdated() {
     var node = document.getElementById("hero-updated");
     if (!node) {
       return;
     }
-    var i;
-    for (i = 0; i < UPDATED_FIELDS.length; i += 1) {
-      var value = counts && counts[UPDATED_FIELDS[i]];
-      if (typeof value === "string" && value.replace(/^\s+|\s+$/g, "") !== "") {
-        node.textContent = "Last updated " + formatUtcTimestamp(value);
-        node.hidden = false;
-        return;
+    var newest = null;
+    var feed;
+    for (feed in feedUpdatedAt) {
+      if (Object.prototype.hasOwnProperty.call(feedUpdatedAt, feed)) {
+        var value = feedUpdatedAt[feed];
+        if (value !== null && (newest === null || Date.parse(value) > Date.parse(newest))) {
+          newest = value;
+        }
       }
+    }
+    if (newest !== null) {
+      node.textContent = "Last updated " + formatUtcTimestamp(newest);
+      node.hidden = false;
+      return;
     }
     node.textContent = "";
     node.hidden = true;
+  }
+
+  function showGnuToolsCount(projects) {
+    var node = document.getElementById("hero-gnu-tools");
+    if (!node || !Array.isArray(projects)) {
+      return;
+    }
+    var count = 0;
+    var i;
+    for (i = 0; i < projects.length; i += 1) {
+      var project = projects[i];
+      if (project && isPublishedText(project.upstream)) {
+        count += 1;
+      }
+    }
+    if (count > 0) {
+      node.setAttribute("data-count", String(count));
+      node.textContent = formatCount(node, count);
+    }
   }
 
   function setPublishedCount(id, value) {
@@ -622,6 +668,8 @@
         return response.json();
       })
       .then(function (counts) {
+        recordFeedUpdate("fuzz", counts);
+        showUpdated();
         if (!counts) {
           showFuzzWaiting(true);
           renderTelemetry(null);
@@ -630,7 +678,6 @@
         var shown = isPublishedCount(counts.corpus) || isPublishedCount(counts.crash_and_hang_files) || isPublishedCount(counts.disagreements);
         setPublishedCount("hero-fuzz-corpus", counts.corpus);
         showFuzzWaiting(!shown);
-        showUpdated(counts);
         fuzzCounts = counts;
         renderTelemetry(counts);
         if (repaintProjects) {
@@ -1230,6 +1277,8 @@
         return response.json();
       })
       .then(function (data) {
+        recordFeedUpdate("receipts", data);
+        showUpdated();
         renderReceipts(data);
       })
       .catch(function () {
@@ -1483,6 +1532,8 @@
       })
       .then(function (data) {
         var grid;
+        recordFeedUpdate("contributions", data);
+        showUpdated();
         if (!contributionsAreValid(data)) {
           forgejoContributions = null;
           renderProofSummary();
@@ -1530,6 +1581,7 @@
           throw new Error("missing projects");
         }
         proofProjects = projects;
+        showGnuToolsCount(projects);
         renderProofSummary();
         if (isProjectsPage()) {
           return projects;
