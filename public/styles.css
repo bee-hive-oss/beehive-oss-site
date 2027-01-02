@@ -1798,6 +1798,13 @@ body.about-page main > section {
   font-size: 0.9rem;
 }
 
+.card-unpublished {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
 .view-all-projects {
   margin-top: 1.25rem;
 }

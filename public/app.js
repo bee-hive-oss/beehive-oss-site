@@ -151,14 +151,20 @@
     }
     var summary = addText(card, "p", project.description || "");
     summary.className = "card-summary";
-    var license = addText(
-      card,
-      "p",
-      typeof project.license === "string" && project.license
-        ? "License: " + project.license
-        : "License: See project repository"
-    );
-    license.className = "card-license";
+    var hasLicense = typeof project.license === "string" && project.license;
+    if (hasLicense || project.url) {
+      var license = addText(
+        card,
+        "p",
+        hasLicense
+          ? "License: " + project.license
+          : "License: See project repository"
+      );
+      license.className = "card-license";
+    }
+    if (!project.url && project.notes !== "Public release planned.") {
+      addText(card, "p", "Not public yet").className = "card-unpublished";
+    }
     if (project.url) {
       var link = document.createElement("a");
       link.href = project.url;
