@@ -745,8 +745,6 @@ def load_article(path: Path) -> tuple[Article | None, list[str]]:
 
 
 def load_articles(content_dir: Path) -> tuple[list[Article], list[str]]:
-    if not content_dir.exists():
-        return [], []
     if not content_dir.is_dir():
         return [], [show(content_dir) + ": not a directory"]
     try:
@@ -944,7 +942,7 @@ def build(content_dir: Path, out_dir: Path, check: bool) -> int:
         if render_errors:
             return fail_lines(render_errors)
         if check:
-            diffs = diff_messages(staged, DEFAULT_OUT)
+            diffs = diff_messages(staged, out_dir)
             if diffs:
                 return fail_lines(diffs)
             return 0
