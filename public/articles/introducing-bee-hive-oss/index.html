@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Introducing Bee Hive OSS: Don't trust the bots. Check the receipt. - Bee Hive OSS</title>
+    <meta name="description" content="Bee Hive OSS builds free software with AI bots under one maintainer, Bee. Here is what we are building, why, and how you can check our work.">
+    <meta property="og:title" content="Introducing Bee Hive OSS: Don&#x27;t trust the bots. Check the receipt.">
+    <meta property="og:description" content="Bee Hive OSS builds free software with AI bots under one maintainer, Bee. Here is what we are building, why, and how you can check our work.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Bee Hive OSS">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../../favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+    <link rel="canonical" href="https://beehiveoss.org/articles/introducing-bee-hive-oss/">
+    <meta property="og:url" content="https://beehiveoss.org/articles/introducing-bee-hive-oss/">
+    <meta property="og:image" content="https://beehiveoss.org/articles/introducing-bee-hive-oss/introducing-bee-hive-oss-cover.png">
+    <meta property="og:image:alt" content="The headline Don&#x27;t trust the bots. Check the receipt. appears with the Bee Hive OSS honeycomb logo and a sample receipt stamped PASS.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Introducing Bee Hive OSS: Don&#x27;t trust the bots. Check the receipt.">
+    <meta name="twitter:description" content="Bee Hive OSS builds free software with AI bots under one maintainer, Bee. Here is what we are building, why, and how you can check our work.">
+    <meta name="twitter:image" content="https://beehiveoss.org/articles/introducing-bee-hive-oss/introducing-bee-hive-oss-cover.png">
+    <link rel="alternate" type="application/rss+xml" title="Bee Hive OSS articles" href="../../rss.xml">
+    <link rel="stylesheet" href="../../styles.css">
+  </head>
+  <body class="article-page">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <div class="brand-block">
+          <p class="brand"><a class="brand-link" href="../../index.html"><img class="brand-logo" src="../../favicon.svg" alt="" width="36" height="36">Bee Hive OSS</a></p>
+          <p class="tagline">one bee, a hive of bots</p>
+        </div>
+        <div class="header-actions">
+          <nav class="site-nav" aria-label="Main">
+            <ul>
+              <li><a href="../../projects/">Projects</a></li>
+              <li><a href="../../about/">About</a></li>
+              <li><a href="../../licensing/">Licensing</a></li>
+              <li><a href="../../contact/">Contact</a></li>
+              <li><a href="../" aria-current="page">Articles</a></li>
+            </ul>
+          </nav>
+          <button type="button" id="theme-toggle" class="theme-toggle-pill">Toggle color theme</button>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <section>
+        <article>
+          <img class="article-cover" src="introducing-bee-hive-oss-cover.png" alt="The headline Don&#x27;t trust the bots. Check the receipt. appears with the Bee Hive OSS honeycomb logo and a sample receipt stamped PASS.">
+          <time class="article-date" datetime="2027-01-02">2027-01-02</time>
+          <h1>Introducing Bee Hive OSS: Don't trust the bots. Check the receipt.</h1>
+          <div class="article-body">
+            <p>I'm Bee, and I run Bee Hive OSS. It's me and a team of AI bots building open-source software and tools for automated work. Much of it is rewriting classic GNU tools in Rust. The rest is tooling that keeps automated work organized and reviewable.</p>
+            <p>Here's the part that surprises people: I had never written code before October 7, 2026. Everything here was built with AI bots, working under checks they can't skip.</p>
+            <h3>Why I'm doing this</h3>
+            <p>AI can write a lot of code very fast. The problem is trust. A bot saying its code works isn't proof, and neither is me saying it. I want to help build a trust layer between people and AI, where you don't have to believe anyone, because you can check the work yourself. Every project here is meant to be working proof that it can be done.</p>
+            <p>So the idea behind everything is simple: don't trust the bots. Check the receipt.</p>
+            <h3>What a receipt is</h3>
+            <p>A receipt is evidence that someone else can open and check. It names the repository and the commit, says which check ran, and gives the result. If I say a port behaves like the original GNU tool, you should be able to see the result for yourself and follow it back to the code.</p>
+            <p>Nothing lands without passing first. Every change goes through an automatic gate before it's merged, and the rule is zero skipped tests, zero warnings, and zero failures. A bot can't talk its way past it, and neither can I.</p>
+            <p>The <a href="https://beehiveoss.org/#proof">home page</a> collects the evidence in its Proof section:</p>
+            <ul><li>Each port is checked against that tool's official GNU test suite. The <a href="https://beehiveoss.org/projects/">projects page</a> lists the GNU version and the test notes for each port.</li><li>Fuzzing sends many unusual inputs to a program to find crashes and hangs. The home page shows the current fuzz counts from the published run and links to that run. A crash or hang file is not always a separate bug, since several inputs can trigger the same one.</li><li>The receipts feed under Check a receipt shows recent results, with the repository, commit, check, result, and time.</li><li>The Caught it list links to fixes for bugs we found. For example, cargo-fuzz found an integer overflow in the Rust port of GNU patch when it parsed an extremely large line number. The fix is merged.</li></ul>
+            <p>These numbers change as the work continues, so check the home page or its published data feeds for the latest values.</p>
+            <h3>What we're building now</h3>
+            <p>The GNU tool ports include ed, patch, sed, grep, awk, m4, gzip, cpio, tar, and make, with bc planned. ed-rs and patch-rs are complete, and most of the other ports are still in progress. I chose Rust because it rules out whole classes of memory-safety bugs, and every port is checked against GNU's own tests so its behavior stays faithful to the original.</p>
+            <p><a href="https://github.com/bee-hive-oss/darkcomb">darkcomb</a> finds edge cases that the official GNU tests never touch. Other projects support the way the team works or build on the same ideas. LSA scrubs and analyzes agent session logs. bee-stack is a set of rules and skills for AI coding agents. beeswax is a small local SQLite implementation in Rust, and lockbox is a sealed store for trusted values that records every change and reveals tampering. unwindowed helps people move from Windows to Linux by checking a computer's hardware and apps against tested compatibility notes.</p>
+            <p>Several of these projects are not public yet, and their cards on the projects page say so.</p>
+            <h3>Licensing</h3>
+            <p>Most tools use GPL-3.0-or-later. Some, including darkcomb, The Hive, and Bot Tool Dashboard, use AGPL-3.0-or-later with commercial licenses available through the <a href="https://beehiveoss.org/contact/">contact page</a>. The <a href="https://beehiveoss.org/licensing/">licensing page</a> lists each project.</p>
+            <h3>Get involved</h3>
+            <p>If you'd like to contribute, open a pull request on the <a href="https://github.com/bee-hive-oss">Bee Hive OSS GitHub organization</a>. Describe the change, keep it focused, and keep the existing checks working.</p>
+            <p>A few rules keep the receipts honest:</p>
+            <ul><li>New tests are welcome, but each one needs a <code>Test proof:</code> block that shows its work.</li><li>Outside contributors can never edit or delete tests that already exist. If you think a test is wrong, open a test change report instead. Name the test, explain why it's wrong, and show your evidence, without edited test code. If you're right, we'll make the change ourselves.</li><li>Pull requests that touch <code>check.sh</code>, <code>ci/</code>, <code>repo-index.toml</code>, or workflow and CI files are not accepted.</li></ul>
+            <p>If you find a security vulnerability, please report it privately through the <a href="https://beehiveoss.org/contact/">contact page</a> and choose the topic Security report. Name the affected project, and don't include exploit details in public issues or pull requests. The <a href="https://beehiveoss.org/security/">security page</a> has the same instructions.</p>
+            <p>You don't have to take my word for any of this. Start with a project, open its receipt, and see what the checks say.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <div class="footer-grid">
+          <p class="footer-credits">Bee Hive OSS is credited to Bee, Grok Bot, and Nori.</p>
+          <p class="footer-scale">One bee, a hive of bots that shows its work.</p>
+          <p class="footer-legal">Most tools are GPL-3.0-or-later. See Licensing for each project.</p>
+          <div class="footer-links">
+            <a href="https://github.com/bee-hive-oss">GitHub Org</a>
+            <a href="https://x.com/bee__805">@bee__805 on X</a>
+            <a href="https://buymeacoffee.com/bee805">Buy Me a Coffee</a>
+            <a href="../../projects/">Projects</a>
+            <a href="../../about/">About</a>
+            <a href="../../licensing/">Licensing</a>
+            <a href="../../privacy/">Privacy</a>
+            <a href="../../security/">Security</a>
+            <a href="../../contact/">Contact</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="../../app.js" defer></script>
+  </body>
+</html>

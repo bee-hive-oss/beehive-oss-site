@@ -4,5 +4,12 @@
     <title>Bee Hive OSS articles</title>
     <link>https://beehiveoss.org/articles/</link>
     <description>Articles from Bee Hive OSS.</description>
+    <item>
+      <title>Introducing Bee Hive OSS: Don't trust the bots. Check the receipt.</title>
+      <link>https://beehiveoss.org/articles/introducing-bee-hive-oss/</link>
+      <guid isPermaLink="true">https://beehiveoss.org/articles/introducing-bee-hive-oss/</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 GMT</pubDate>
+      <description>Bee Hive OSS builds free software with AI bots under one maintainer, Bee. Here is what we are building, why, and how you can check our work.</description>
+    </item>
   </channel>
 </rss>
