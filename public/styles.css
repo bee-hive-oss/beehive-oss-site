@@ -894,6 +894,7 @@ footer.site-footer {
 }
 
 .footer-links {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1.25rem;
@@ -985,7 +986,7 @@ summary:focus-visible,
   }
 
   .footer-grid {
-    grid-template-columns: 1.3fr 1fr auto;
+    grid-template-columns: 1.3fr 1fr 1fr;
     align-items: center;
   }
 }
