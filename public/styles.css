@@ -1617,10 +1617,6 @@ body.contact-page h1 {
   font-size: clamp(1.8rem, 4vw, 2.6rem);
 }
 
-.contact-section {
-  padding-top: 1.5rem;
-}
-
 .contact-licensing {
   max-width: 70ch;
   margin: 0 0 1.5rem;
@@ -1730,8 +1726,44 @@ body.contact-page h1 {
   cursor: not-allowed;
 }
 
-body.licensing-page main > section {
+/* Shared layout for inner pages. */
+body.projects-page main > section:not(#about),
+body.about-page main > section:not(#about),
+body.licensing-page main > section:not(#about),
+body.contact-page main > section:not(#about),
+body.articles-index main > section:not(#about),
+body.article-page main > section:not(#about),
+body.privacy-page main > section:not(#about),
+body.security-page main > section:not(#about),
+body.not-found-page main > section:not(#about) {
+  margin-left: max(0px, calc((100% - var(--container)) / 2));
+  margin-right: auto;
+}
+
+body.projects-page main > section:not(#about):first-of-type,
+body.about-page main > section:not(#about):first-of-type,
+body.licensing-page main > section:not(#about):first-of-type,
+body.contact-page main > section:not(#about):first-of-type,
+body.articles-index main > section:not(#about):first-of-type,
+body.article-page main > section:not(#about):first-of-type,
+body.privacy-page main > section:not(#about):first-of-type,
+body.security-page main > section:not(#about):first-of-type,
+body.not-found-page main > section:not(#about):first-of-type {
   padding-top: 2.5rem;
+}
+
+@media (max-width: 47.99rem) {
+  body.projects-page main > section:not(#about):first-of-type,
+  body.about-page main > section:not(#about):first-of-type,
+  body.licensing-page main > section:not(#about):first-of-type,
+  body.contact-page main > section:not(#about):first-of-type,
+  body.articles-index main > section:not(#about):first-of-type,
+  body.article-page main > section:not(#about):first-of-type,
+  body.privacy-page main > section:not(#about):first-of-type,
+  body.security-page main > section:not(#about):first-of-type,
+  body.not-found-page main > section:not(#about):first-of-type {
+    padding-top: 1.5rem;
+  }
 }
 
 .licensing-section {
@@ -1812,10 +1844,6 @@ body.licensing-page main > section {
   margin-top: 2rem;
 }
 
-body.security-page main > section {
-  padding-top: 2.5rem;
-}
-
 .security-section {
   max-width: 46rem;
 }
@@ -1823,10 +1851,6 @@ body.security-page main > section {
 .security-steps {
   margin: 0.75rem 0 1rem;
   padding-left: 1.5rem;
-}
-
-body.about-page main > section {
-  padding-top: 2.5rem;
 }
 
 .about-section {
@@ -1854,24 +1878,12 @@ body.about-page main > section {
   margin-top: 1.25rem;
 }
 
-.projects-page-intro {
-  padding-top: 2.5rem;
-}
-
-body.not-found-page main > section {
-  padding-top: 2.5rem;
-}
-
 .not-found-section {
   max-width: 46rem;
 }
 
 .not-found-links a {
   margin-right: 1rem;
-}
-
-body.privacy-page main > section {
-  padding-top: 2.5rem;
 }
 
 .privacy-section {
