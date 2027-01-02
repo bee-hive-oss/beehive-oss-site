@@ -60,6 +60,9 @@
                 comes with proof that anyone can open and check. Each port
                 is checked against that tool's official GNU test suite.
               </p>
+              <noscript>
+                <p>This page loads its projects, numbers and receipts with JavaScript. The projects are also on <a href="https://github.com/bee-hive-oss">GitHub</a>.</p>
+              </noscript>
               <div class="hero-actions">
                 <a class="btn btn-primary" href="#featured">See featured work</a>
                 <a class="btn btn-secondary" href="#receipt">Check a receipt</a>
@@ -120,7 +123,7 @@
         <p>Numbers you can open and check, copied from published runs.</p>
         <div class="proof-summary" id="proof-summary"></div>
         <p class="proof-summary-meta" id="proof-summary-meta" hidden></p>
-        <div class="waiting-card" id="fuzz-waiting">
+        <div class="waiting-card" id="fuzz-waiting" hidden>
           <span class="hex-icon" aria-hidden="true"></span>
           <p class="waiting-title">First fuzz round lands soon</p>
           <p class="waiting-copy">When darkcomb publishes a fuzz report, the numbers will show up here.</p>
@@ -133,7 +136,7 @@
         <div class="proof-block">
           <h3 id="receipt">Check a receipt</h3>
           <div class="receipts-feed" id="receipts-feed" hidden></div>
-          <div class="waiting-card" id="receipt-waiting">
+          <div class="waiting-card" id="receipt-waiting" hidden>
             <span class="hex-icon" aria-hidden="true"></span>
             <p class="waiting-title">First public receipt lands soon</p>
             <p class="waiting-copy">The receipt at the top of this page is an example only. A real receipt will land here when one is published.</p>
