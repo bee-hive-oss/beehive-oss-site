@@ -1950,3 +1950,11 @@ body.not-found-page main > section:not(#about):first-of-type {
 .crash-caption-history {
   margin-top: 0.6rem;
 }
+
+.projects-page #project-filters[hidden] {
+  display: none;
+}
+
+.projects-nojs {
+  margin: 1rem 0 0;
+}

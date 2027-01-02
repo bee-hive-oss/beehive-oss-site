@@ -54,7 +54,7 @@
           GNU tools and the team's other projects. Filter by status or search
           by name.
         </p>
-        <form id="project-filters" class="filter-bar" action="#gnu-ports">
+        <form id="project-filters" class="filter-bar" action="#gnu-ports" hidden>
           <fieldset class="filter-pills">
             <legend>Status</legend>
             <label class="filter-pill">
@@ -78,6 +78,7 @@
             <input id="project-search" class="filter-search" name="q" type="search">
           </label>
         </form>
+        <noscript><p class="projects-nojs">The project list needs JavaScript to load here. Browse the projects at <a href="https://github.com/bee-hive-oss">Bee Hive OSS on GitHub</a>.</p></noscript>
       </section>
       <section id="gnu-ports">
         <h2>GNU Rust ports</h2>
