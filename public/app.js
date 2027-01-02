@@ -909,6 +909,10 @@
       search.addEventListener("input", update);
     }
     repaintProjects = update;
+    grid.removeAttribute("data-projects-loading");
+    if (otherGrid) {
+      otherGrid.removeAttribute("data-projects-loading");
+    }
     update();
   }
 
@@ -1662,6 +1666,11 @@
         bindFilters(grid, projects, document.getElementById("other-projects-grid"));
       })
       .catch(function () {
+        grid.removeAttribute("data-projects-loading");
+        var otherLoading = document.getElementById("other-projects-grid");
+        if (otherLoading) {
+          otherLoading.removeAttribute("data-projects-loading");
+        }
         var featuredLoading = document.querySelector("#featured-grid .feed-loading");
         if (featuredLoading) {
           featuredLoading.textContent = "Featured work is unavailable right now. Try again later.";

@@ -515,6 +515,36 @@ a {
   min-width: 0;
 }
 
+@media (scripting: enabled) {
+  .projects-page #projects-grid[data-projects-loading] {
+    min-height: 120rem;
+  }
+
+  .projects-page #other-projects-grid[data-projects-loading] {
+    min-height: 110rem;
+  }
+
+  @media (min-width: 48rem) {
+    .projects-page #projects-grid[data-projects-loading] {
+      min-height: 80rem;
+    }
+
+    .projects-page #other-projects-grid[data-projects-loading] {
+      min-height: 80rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .projects-page #projects-grid[data-projects-loading] {
+      min-height: 54rem;
+    }
+
+    .projects-page #other-projects-grid[data-projects-loading] {
+      min-height: 56rem;
+    }
+  }
+}
+
 #featured-grid {
   align-items: start;
 }
